@@ -9,6 +9,7 @@ import {
   Info,
   LifeBuoy,
   RefreshCw,
+  Sparkles,
 } from 'lucide-react';
 import { authService, backendMode } from '../lib/backend';
 import { APP_NAME, APP_TAGLINE } from '../shared/constants';
@@ -100,56 +101,61 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-[var(--sx-bg)] flex items-center justify-center px-4 py-10">
-      <div className="grid w-full max-w-5xl gap-8 lg:grid-cols-2 lg:items-center">
-        {/* Left — calm product intro */}
-        <section className="space-y-6 px-2">
-          <div className="inline-flex items-center gap-2.5">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--sx-accent)] text-white shadow-sm">
-              <GraduationCap className="h-6 w-6" />
-            </span>
-            <div>
-              <div className="text-xl font-bold tracking-tight">{APP_NAME}</div>
-              <div className="text-xs text-[var(--sx-text-muted)]">Academic Productivity Platform</div>
+    <div className="min-h-dvh flex items-center justify-center px-4 py-8 sm:py-12">
+      <div className="grid w-full max-w-5xl gap-6 lg:grid-cols-2 lg:items-stretch">
+        {/* Left — warm, joyful, welcoming hero panel */}
+        <section className="sx-sunrise flex flex-col justify-between p-7 sm:p-10 text-white">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm text-white shadow-sm">
+                <GraduationCap className="h-6 w-6" />
+              </span>
+              <div>
+                <div className="text-xl font-extrabold tracking-tight">{APP_NAME}</div>
+                <div className="text-xs text-white/85">Warm, simple study companion</div>
+              </div>
             </div>
+
+            <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+              {APP_TAGLINE}
+            </h1>
+
+            <p className="max-w-md text-base leading-relaxed text-white/90">
+              A calm, friendly space for Class 11–12, JEE, and NEET students to organise chapters,
+              plan realistic days, and recover pending backlogs without stress.
+            </p>
           </div>
 
-          <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-            {APP_TAGLINE}
-          </h1>
-
-          <p className="max-w-md text-base text-[var(--sx-text-secondary)]">
-            Built for CBSE Class 11–12, JEE, and NEET students. Organise your syllabus, plan realistic study days,
-            and recover pending backlogs without burnout.
-          </p>
-
-          <ul className="space-y-3.5 pt-2">
+          <ul className="mt-8 space-y-3">
             {[
               {
                 icon: LifeBuoy,
-                title: 'Backlog Recovery Centre',
-                text: 'Splits large pending chapters into calm daily blocks that fit your actual time.',
+                title: 'Gentle Backlog Recovery',
+                text: 'Breaks big pending chapters into easy daily blocks.',
               },
               {
                 icon: HeartHandshake,
-                title: 'Supportive Consistency Engine',
-                text: 'Tracks active days and steady progress without punishing breaks or resetting history.',
+                title: 'No Punishing Streaks',
+                text: 'Missed a day? Pick right back up with your history safe.',
               },
               {
                 icon: RefreshCw,
-                title: 'Syllabus, Focus & Revision Connected',
-                text: 'Track lectures, notes, practice, revision queues, and real elapsed focus time in one place.',
+                title: 'All-in-One Simplicity',
+                text: 'Syllabus, Focus timer, Revision queue, and synced cloud data.',
               },
             ].map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.title} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sx-accent-soft)] text-[var(--sx-accent)]">
+                <li
+                  key={item.title}
+                  className="flex items-start gap-3 rounded-2xl bg-white/14 p-3.5 backdrop-blur-sm"
+                >
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white">
                     <Icon className="h-4 w-4" />
                   </span>
                   <div>
-                    <div className="text-sm font-semibold">{item.title}</div>
-                    <div className="text-sm text-[var(--sx-text-muted)]">{item.text}</div>
+                    <div className="text-sm font-bold text-white">{item.title}</div>
+                    <div className="text-xs text-white/85">{item.text}</div>
                   </div>
                 </li>
               );
@@ -157,33 +163,34 @@ export function AuthPage() {
           </ul>
         </section>
 
-        {/* Right — Auth card */}
-        <section className="sx-card p-6 sm:p-8">
+        {/* Right — clean, inviting auth card */}
+        <section className="sx-card flex flex-col justify-center p-6 sm:p-9">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--sx-accent-soft)] px-3 py-1 text-xs font-bold text-[var(--sx-accent-text)]">
+              <Sparkles className="h-3.5 w-3.5" />
+              Welcome to {APP_NAME}
+            </div>
+            <h2 className="text-2xl font-extrabold tracking-tight">
               {mode === 'signin'
-                ? 'Welcome back'
+                ? 'Good to see you again!'
                 : mode === 'signup'
-                  ? 'Create your ScholarX account'
+                  ? 'Let’s set up your space'
                   : 'Reset your password'}
             </h2>
             <p className="mt-1 text-sm text-[var(--sx-text-muted)]">
               {mode === 'signin'
-                ? 'Sign in to continue your study plan and progress.'
+                ? 'Sign in to jump straight back into your study plan.'
                 : mode === 'signup'
-                  ? 'Start with a clean personal workspace — zero fake sample data.'
-                  : 'Enter your email address and we will send a password reset link.'}
+                  ? 'Create your free account — simple, clean, and synced across devices.'
+                  : 'Enter your email and we’ll send a reset link.'}
             </p>
           </div>
 
           {backendMode === 'local' && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl bg-[var(--sx-accent-soft)] p-3.5 text-xs text-[var(--sx-accent-text)]">
+            <div className="mb-5 flex items-start gap-2.5 rounded-2xl bg-[var(--sx-sky-soft)] p-3.5 text-xs text-[var(--sx-sky)]">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <strong>Local Preview Mode:</strong> Supabase credentials (
-                <code className="font-mono">VITE_SUPABASE_URL</code> &amp;{' '}
-                <code className="font-mono">VITE_SUPABASE_ANON_KEY</code>) are not configured yet. Your account and
-                data persist privately in this browser so you can test every feature right away.
+                <strong>Local Preview Mode:</strong> Your account and data are stored privately in this browser.
               </div>
             </div>
           )}
@@ -191,7 +198,7 @@ export function AuthPage() {
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2 rounded-xl bg-[var(--sx-danger-soft)] p-3 text-sm text-[var(--sx-danger)]"
+              className="mb-4 flex items-start gap-2 rounded-2xl bg-[var(--sx-danger-soft)] p-3.5 text-sm font-medium text-[var(--sx-danger)]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -201,7 +208,7 @@ export function AuthPage() {
           {info && (
             <div
               role="status"
-              className="mb-4 flex items-start gap-2 rounded-xl bg-[var(--sx-success-soft)] p-3 text-sm text-[var(--sx-success)]"
+              className="mb-4 flex items-start gap-2 rounded-2xl bg-[var(--sx-success-soft)] p-3.5 text-sm font-medium text-[var(--sx-success)]"
             >
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{info}</span>
@@ -211,7 +218,7 @@ export function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4" noValidate>
             {mode === 'signup' && (
               <div>
-                <label htmlFor="auth-fullname" className="mb-1.5 block text-sm font-medium">
+                <label htmlFor="auth-fullname" className="mb-1.5 block text-sm font-semibold">
                   Full name
                 </label>
                 <input
@@ -223,14 +230,14 @@ export function AuthPage() {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Aarav Sharma"
+                  placeholder="Your name"
                   className="sx-input"
                 />
               </div>
             )}
 
             <div>
-              <label htmlFor="auth-email" className="mb-1.5 block text-sm font-medium">
+              <label htmlFor="auth-email" className="mb-1.5 block text-sm font-semibold">
                 Email address
               </label>
               <input
@@ -254,14 +261,14 @@ export function AuthPage() {
             {mode !== 'forgot' && (
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label htmlFor="auth-password" className="block text-sm font-medium">
+                  <label htmlFor="auth-password" className="block text-sm font-semibold">
                     Password
                   </label>
                   {mode === 'signin' && (
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-xs font-medium text-[var(--sx-accent)] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[var(--sx-accent)] hover:underline cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -290,14 +297,14 @@ export function AuthPage() {
                     onClick={() => setShowPassword((v) => !v)}
                     aria-pressed={showPassword}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--sx-text-muted)] hover:bg-[var(--sx-surface-subtle)] cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-xl text-[var(--sx-text-muted)] hover:bg-[var(--sx-surface-subtle)] cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
                 {mode === 'signup' && (
                   <p id="pw-hint" className="mt-1 text-xs text-[var(--sx-text-muted)]">
-                    Use 8 or more characters. Password managers and pasting are supported.
+                    Use 8 or more characters.
                   </p>
                 )}
               </div>
@@ -309,22 +316,22 @@ export function AuthPage() {
                 : mode === 'signin'
                   ? 'Sign In'
                   : mode === 'signup'
-                    ? 'Create Account'
+                    ? 'Create Free Account'
                     : 'Send Reset Link'}
             </Button>
           </form>
 
           {mode !== 'forgot' && (
             <>
-              <div className="my-5 flex items-center gap-3 text-xs text-[var(--sx-text-muted)]">
+              <div className="my-5 flex items-center gap-3 text-xs font-medium text-[var(--sx-text-muted)]">
                 <span className="h-px flex-1 bg-[var(--sx-border)]" />
-                <span>or</span>
+                <span>or continue with</span>
                 <span className="h-px flex-1 bg-[var(--sx-border)]" />
               </div>
 
               <Button
                 variant="secondary"
-                size="md"
+                size="lg"
                 className="w-full"
                 onClick={() => void handleGoogleSignIn()}
               >
@@ -354,11 +361,11 @@ export function AuthPage() {
           <div className="mt-6 text-center text-sm text-[var(--sx-text-secondary)]">
             {mode === 'signin' && (
               <>
-                New to ScholarX?{' '}
+                New here?{' '}
                 <button
                   type="button"
                   onClick={() => switchMode('signup')}
-                  className="font-semibold text-[var(--sx-accent)] hover:underline cursor-pointer"
+                  className="font-bold text-[var(--sx-accent)] hover:underline cursor-pointer"
                 >
                   Create an account
                 </button>
@@ -370,7 +377,7 @@ export function AuthPage() {
                 <button
                   type="button"
                   onClick={() => switchMode('signin')}
-                  className="font-semibold text-[var(--sx-accent)] hover:underline cursor-pointer"
+                  className="font-bold text-[var(--sx-accent)] hover:underline cursor-pointer"
                 >
                   Sign in
                 </button>
@@ -380,7 +387,7 @@ export function AuthPage() {
               <button
                 type="button"
                 onClick={() => switchMode('signin')}
-                className="font-semibold text-[var(--sx-accent)] hover:underline cursor-pointer"
+                className="font-bold text-[var(--sx-accent)] hover:underline cursor-pointer"
               >
                 Back to sign in
               </button>

@@ -25,14 +25,14 @@ export const EXAM_GOALS: ExamGoal[] = [
 ];
 
 export const SUBJECT_COLORS = [
-  '#4a7be0', // Soft royal blue
-  '#2c8a68', // Calm sage green
-  '#6366c4', // Muted indigo
-  '#b6731f', // Warm amber
-  '#2e8298', // Calm teal
-  '#8c62b5', // Muted plum
-  '#b85f6e', // Soft rose
-  '#56708f', // Slate
+  '#4f46e5', // Vibrant indigo
+  '#0d9488', // Fresh teal
+  '#ea580c', // Warm coral orange
+  '#e11d48', // Bright berry rose
+  '#0284c7', // Clear sky blue
+  '#7c3aed', // Friendly violet
+  '#059669', // Fresh emerald
+  '#d97706', // Sunny amber
 ];
 
 export const CHAPTER_STATUS_LABELS: Record<ChapterStatus, string> = {

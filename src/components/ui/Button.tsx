@@ -11,7 +11,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary:
-    'bg-[var(--sx-accent)] text-white hover:bg-[var(--sx-accent-hover)] border border-transparent shadow-sm',
+    'bg-[var(--sx-accent)] text-white hover:bg-[var(--sx-accent-hover)] border border-transparent shadow-[0_6px_16px_-6px_rgba(79,70,229,0.55)] hover:-translate-y-px',
   soft:
     'bg-[var(--sx-accent-soft)] text-[var(--sx-accent-text)] hover:brightness-95 border border-transparent',
   secondary:
@@ -23,9 +23,9 @@ const VARIANT_CLASSES: Record<Variant, string> = {
 };
 
 const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'min-h-[36px] px-3 py-1.5 text-sm rounded-lg gap-1.5',
-  md: 'min-h-[42px] px-4 py-2 text-sm rounded-xl gap-2',
-  lg: 'min-h-[48px] px-5 py-2.5 text-base rounded-xl gap-2',
+  sm: 'min-h-[38px] px-3.5 py-1.5 text-sm rounded-xl gap-1.5',
+  md: 'min-h-[44px] px-4.5 py-2 text-sm rounded-2xl gap-2',
+  lg: 'min-h-[50px] px-6 py-2.5 text-base rounded-2xl gap-2',
 };
 
 export function Button({
@@ -41,7 +41,7 @@ export function Button({
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex items-center justify-center font-medium transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold transition-all duration-150 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap active:scale-[0.98] ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {children}

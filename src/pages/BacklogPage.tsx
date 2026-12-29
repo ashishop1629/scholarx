@@ -128,7 +128,7 @@ export function BacklogPage() {
       {/* Header */}
       <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sx-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--sx-accent-text)]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sx-coral-soft)] px-3 py-1 text-xs font-bold text-[var(--sx-coral)]">
             <Sparkles className="h-3.5 w-3.5" />
             ScholarX Core USP
           </div>

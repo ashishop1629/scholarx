@@ -163,8 +163,8 @@ export function FocusRoomPage() {
                   cy="60"
                   r="56"
                   fill="none"
-                  stroke="var(--sx-accent)"
-                  strokeWidth="3.5"
+                  stroke="var(--sx-rose)"
+                  strokeWidth="4.5"
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 56}
                   strokeDashoffset={2 * Math.PI * 56 * (1 - countdownProgress / 100)}

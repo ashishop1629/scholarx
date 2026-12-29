@@ -21,10 +21,10 @@ import { ProgressBar } from '../components/ui/ProgressBar';
 
 const LEVEL_COLORS: Record<number, string> = {
   0: 'var(--sx-surface-subtle)',
-  1: 'color-mix(in srgb, var(--sx-accent) 24%, var(--sx-surface-subtle))',
-  2: 'color-mix(in srgb, var(--sx-accent) 48%, var(--sx-surface-subtle))',
-  3: 'color-mix(in srgb, var(--sx-accent) 74%, var(--sx-surface-subtle))',
-  4: 'var(--sx-accent)',
+  1: 'color-mix(in srgb, var(--sx-success) 24%, var(--sx-surface-subtle))',
+  2: 'color-mix(in srgb, var(--sx-success) 48%, var(--sx-surface-subtle))',
+  3: 'color-mix(in srgb, var(--sx-success) 74%, var(--sx-surface-subtle))',
+  4: 'var(--sx-success)',
 };
 
 export function ConsistencyPage() {
