@@ -1,0 +1,111 @@
+name: Build ScholarX Android (APK + Play Store AAB)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Type-check mobile app
+        run: npx tsc --noEmit
+
+      - name: Prebuild native Android project
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Configure release signing (optional secrets)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PW" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PW" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/scholarx-release.jks"
+            cat > android/key.properties <<EOF
+          storeFile=$RUNNER_TEMP/scholarx-release.jks
+          storePassword=$STORE_PW
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PW
+          EOF
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          text = p.read_text()
+          old = """        release {
+            // Caution! In production, you need to generate your own keystore file.
+            // see https://reactnative.dev/docs/signed-apk-android.
+            signingConfig signingConfigs.debug"""
+          new = """        release {
+            def keyPropsFile = rootProject.file("key.properties")
+            if (keyPropsFile.exists()) {
+                def keyProps = new Properties()
+                keyProps.load(new FileInputStream(keyPropsFile))
+                signingConfigs.create("release") {
+                    storeFile file(keyProps['storeFile'])
+                    storePassword keyProps['storePassword']
+                    keyAlias keyProps['keyAlias']
+                    keyPassword keyProps['keyPassword']
+                }
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }"""
+          if old in text:
+              p.write_text(text.replace(old, new, 1))
+          PY
+            echo "Release signing configured."
+          else
+            echo "No release keystore secrets set — building with debug signing."
+          fi
+
+      - name: Build APK and Play Store AAB
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScholarX-v1.0.0-APK
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: Upload Play Store AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScholarX-v1.0.0-PlayStore-AAB
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
