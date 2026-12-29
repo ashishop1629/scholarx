@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  /* Raw light palette — crisp white + soft slate-blue accents */
+  --sx-bg-light: #f5f7fb;
+  --sx-surface-light: #ffffff;
+  --sx-surface-subtle-light: #eef3f9;
+  --sx-surface-elevated-light: #fcfdff;
+  --sx-border-light: #e2e8f2;
+  --sx-border-strong-light: #cbd5e6;
+  --sx-text-light: #152033;
+  --sx-text-secondary-light: #4e5d78;
+  --sx-text-muted-light: #6e7d98;
+  --sx-accent-light: #4a7be0;
+  --sx-accent-hover-light: #3b69cb;
+  --sx-accent-soft-light: #ebf1fc;
+  --sx-accent-text-light: #2b54a8;
+  --sx-success-light: #2c8a68;
+  --sx-success-soft-light: #e8f5ef;
+  --sx-warning-light: #b6731f;
+  --sx-warning-soft-light: #fcf3e6;
+  --sx-danger-light: #c24c4c;
+  --sx-danger-soft-light: #fbecec;
+  --sx-neu-shadow-light: 8px 8px 18px rgba(176, 190, 214, 0.28), -6px -6px 14px rgba(255, 255, 255, 0.92);
+  --sx-neu-shadow-sm-light: 4px 4px 10px rgba(176, 190, 214, 0.24), -3px -3px 8px rgba(255, 255, 255, 0.9);
+  --sx-neu-inset-light: inset 2px 2px 5px rgba(176, 190, 214, 0.28), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+
+  /* Raw dark palette — calm deep slate with soft blue accent */
+  --sx-bg-dark: #0f1522;
+  --sx-surface-dark: #161f31;
+  --sx-surface-subtle-dark: #1c273d;
+  --sx-surface-elevated-dark: #1d2840;
+  --sx-border-dark: #25324d;
+  --sx-border-strong-dark: #334366;
+  --sx-text-dark: #edf2fa;
+  --sx-text-secondary-dark: #a6b4cc;
+  --sx-text-muted-dark: #8090ad;
+  --sx-accent-dark: #6f9cf0;
+  --sx-accent-hover-dark: #88aef4;
+  --sx-accent-soft-dark: rgba(111, 156, 240, 0.16);
+  --sx-accent-text-dark: #9dbbf5;
+  --sx-success-dark: #54bf97;
+  --sx-success-soft-dark: rgba(84, 191, 151, 0.14);
+  --sx-warning-dark: #e0a652;
+  --sx-warning-soft-dark: rgba(224, 166, 82, 0.14);
+  --sx-danger-dark: #e07676;
+  --sx-danger-soft-dark: rgba(224, 118, 118, 0.14);
+  --sx-neu-shadow-dark: 8px 8px 18px rgba(5, 9, 17, 0.48), -4px -4px 12px rgba(40, 56, 87, 0.22);
+  --sx-neu-shadow-sm-dark: 4px 4px 10px rgba(5, 9, 17, 0.42), -2px -2px 8px rgba(40, 56, 87, 0.18);
+  --sx-neu-inset-dark: inset 2px 2px 5px rgba(5, 9, 17, 0.5), inset -2px -2px 5px rgba(40, 56, 87, 0.18);
+
+  /* Adaptive semantic tokens via light-dark() */
+  --sx-bg: light-dark(var(--sx-bg-light), var(--sx-bg-dark));
+  --sx-surface: light-dark(var(--sx-surface-light), var(--sx-surface-dark));
+  --sx-surface-subtle: light-dark(var(--sx-surface-subtle-light), var(--sx-surface-subtle-dark));
+  --sx-surface-elevated: light-dark(var(--sx-surface-elevated-light), var(--sx-surface-elevated-dark));
+  --sx-border: light-dark(var(--sx-border-light), var(--sx-border-dark));
+  --sx-border-strong: light-dark(var(--sx-border-strong-light), var(--sx-border-strong-dark));
+  --sx-text: light-dark(var(--sx-text-light), var(--sx-text-dark));
+  --sx-text-secondary: light-dark(var(--sx-text-secondary-light), var(--sx-text-secondary-dark));
+  --sx-text-muted: light-dark(var(--sx-text-muted-light), var(--sx-text-muted-dark));
+  --sx-accent: light-dark(var(--sx-accent-light), var(--sx-accent-dark));
+  --sx-accent-hover: light-dark(var(--sx-accent-hover-light), var(--sx-accent-hover-dark));
+  --sx-accent-soft: light-dark(var(--sx-accent-soft-light), var(--sx-accent-soft-dark));
+  --sx-accent-text: light-dark(var(--sx-accent-text-light), var(--sx-accent-text-dark));
+  --sx-success: light-dark(var(--sx-success-light), var(--sx-success-dark));
+  --sx-success-soft: light-dark(var(--sx-success-soft-light), var(--sx-success-soft-dark));
+  --sx-warning: light-dark(var(--sx-warning-light), var(--sx-warning-dark));
+  --sx-warning-soft: light-dark(var(--sx-warning-soft-light), var(--sx-warning-soft-dark));
+  --sx-danger: light-dark(var(--sx-danger-light), var(--sx-danger-dark));
+  --sx-danger-soft: light-dark(var(--sx-danger-soft-light), var(--sx-danger-soft-dark));
+  --sx-neu-shadow: light-dark(var(--sx-neu-shadow-light), var(--sx-neu-shadow-dark));
+  --sx-neu-shadow-sm: light-dark(var(--sx-neu-shadow-sm-light), var(--sx-neu-shadow-sm-dark));
+  --sx-neu-inset: light-dark(var(--sx-neu-inset-light), var(--sx-neu-inset-dark));
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  accent-color: var(--sx-accent);
+  scrollbar-color: light-dark(#c3cede, #374766) transparent;
+}
+
+/* Sync CSS color-scheme with manual meta override */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Fallback for older engines without light-dark() */
+@supports not (color: light-dark(white, black)) {
+  :root {
+    --sx-bg: var(--sx-bg-light);
+    --sx-surface: var(--sx-surface-light);
+    --sx-surface-subtle: var(--sx-surface-subtle-light);
+    --sx-surface-elevated: var(--sx-surface-elevated-light);
+    --sx-border: var(--sx-border-light);
+    --sx-border-strong: var(--sx-border-strong-light);
+    --sx-text: var(--sx-text-light);
+    --sx-text-secondary: var(--sx-text-secondary-light);
+    --sx-text-muted: var(--sx-text-muted-light);
+    --sx-accent: var(--sx-accent-light);
+    --sx-accent-hover: var(--sx-accent-hover-light);
+    --sx-accent-soft: var(--sx-accent-soft-light);
+    --sx-accent-text: var(--sx-accent-text-light);
+    --sx-success: var(--sx-success-light);
+    --sx-success-soft: var(--sx-success-soft-light);
+    --sx-warning: var(--sx-warning-light);
+    --sx-warning-soft: var(--sx-warning-soft-light);
+    --sx-danger: var(--sx-danger-light);
+    --sx-danger-soft: var(--sx-danger-soft-light);
+    --sx-neu-shadow: var(--sx-neu-shadow-light);
+    --sx-neu-shadow-sm: var(--sx-neu-shadow-sm-light);
+    --sx-neu-inset: var(--sx-neu-inset-light);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--sx-bg);
+  color: var(--sx-text);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--sx-text);
+}
+
+/* Subtle neumorphic surfaces */
+.sx-card {
+  background-color: var(--sx-surface);
+  border: 1px solid var(--sx-border);
+  border-radius: 1.125rem;
+  box-shadow: var(--sx-neu-shadow);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.sx-card-flat {
+  background-color: var(--sx-surface);
+  border: 1px solid var(--sx-border);
+  border-radius: 1rem;
+  box-shadow: var(--sx-neu-shadow-sm);
+}
+
+.sx-surface-subtle {
+  background-color: var(--sx-surface-subtle);
+  border: 1px solid var(--sx-border);
+  border-radius: 0.875rem;
+}
+
+.sx-inset {
+  background-color: var(--sx-surface-subtle);
+  box-shadow: var(--sx-neu-inset);
+  border-radius: 0.875rem;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--sx-accent);
+  outline-offset: 2px;
+}
+
+/* Non-intrusive validation styling */
+.sx-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--sx-border-strong);
+  background-color: var(--sx-surface-elevated);
+  color: var(--sx-text);
+  font: inherit;
+  font-size: max(0.9375rem, 15px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sx-input::placeholder {
+  color: var(--sx-text-muted);
+}
+
+.sx-input:focus {
+  outline: none;
+  border-color: var(--sx-accent);
+  box-shadow: 0 0 0 3px var(--sx-accent-soft);
+}
+
+.sx-input:user-invalid {
+  border-color: var(--sx-danger);
+  box-shadow: 0 0 0 3px var(--sx-danger-soft);
+}
+
+/* Native dialog modal backdrop and scroll lock */
+dialog.sx-dialog {
+  padding: 0;
+  border: 1px solid var(--sx-border);
+  border-radius: 1.25rem;
+  background-color: var(--sx-surface);
+  color: var(--sx-text);
+  box-shadow: 0 24px 60px rgba(10, 20, 40, 0.22);
+  width: min(560px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  margin: auto;
+}
+
+dialog.sx-dialog::backdrop {
+  background-color: rgba(12, 20, 36, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+html:has(dialog.sx-dialog[open]) {
+  overflow: hidden;
+}
+
+/* Subtle custom scrollbars */
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: light-dark(#c3cede, #374766);
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
