@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import {
   Cloud,
   Download,
@@ -10,19 +10,193 @@ import {
   Sun,
   Trash2,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
-import { useTheme } from '../context/ThemeContext';
+import { useApp } from '../context/appContextStore';
+import { useTheme } from '../context/themeContextStore';
 import { authService } from '../lib/backend';
 import { CLASS_LEVELS, EDUCATION_BOARDS, EXAM_GOALS } from '../shared/constants';
 import type {
   ClassLevel,
   EducationBoard,
   ExamGoal,
+  Profile,
   ThemePreference,
 } from '../shared/types';
 import { validatePassword } from '../shared/validation';
 import { Button } from '../components/ui/Button';
 import { Dialog } from '../components/ui/Dialog';
+
+function ProfileForm({
+  email,
+  initialName,
+  profile,
+  onSave,
+}: {
+  email: string;
+  initialName: string;
+  profile: Profile | null;
+  onSave: (patch: Partial<Profile>) => Promise<void>;
+}) {
+  const [fullName, setFullName] = useState(profile?.fullName ?? initialName);
+  const [avatarUrl, setAvatarUrl] = useState(profile?.avatarUrl ?? '');
+  const [board, setBoard] = useState<EducationBoard>(profile?.educationBoard ?? 'CBSE');
+  const [classLevel, setClassLevel] = useState<ClassLevel>(profile?.classLevel ?? 'Class 12');
+  const [examGoal, setExamGoal] = useState<ExamGoal>(profile?.examGoal ?? 'Boards + JEE');
+  const [dailyMinutes, setDailyMinutes] = useState(profile?.dailyAvailableMinutes ?? 240);
+  const [studyWindow, setStudyWindow] = useState(
+    profile?.preferredStudyWindow ?? '06:00-09:00, 17:00-21:00'
+  );
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const handleSaveProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      await onSave({
+        fullName: fullName.trim() || initialName || 'Student',
+        avatarUrl: avatarUrl.trim() || null,
+        educationBoard: board,
+        classLevel,
+        examGoal,
+        dailyAvailableMinutes: Math.max(30, Math.min(960, Number(dailyMinutes) || 240)),
+        preferredStudyWindow: studyWindow.trim(),
+      });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="prof-name" className="mb-1.5 block text-sm font-medium">
+            Full name
+          </label>
+          <input
+            id="prof-name"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="sx-input"
+          />
+        </div>
+        <div>
+          <label htmlFor="prof-email" className="mb-1.5 block text-sm font-medium">
+            Email (account)
+          </label>
+          <input
+            id="prof-email"
+            type="email"
+            disabled
+            value={email}
+            className="sx-input opacity-70"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor="prof-avatar" className="mb-1.5 block text-sm font-medium">
+          Profile image URL (optional)
+        </label>
+        <input
+          id="prof-avatar"
+          type="url"
+          value={avatarUrl}
+          onChange={(e) => setAvatarUrl(e.target.value)}
+          placeholder="https://…"
+          className="sx-input"
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label htmlFor="prof-board" className="mb-1.5 block text-sm font-medium">
+            Education board
+          </label>
+          <select
+            id="prof-board"
+            value={board}
+            onChange={(e) => setBoard(e.target.value as EducationBoard)}
+            className="sx-input"
+          >
+            {EDUCATION_BOARDS.map((b) => (
+              <option key={b} value={b}>{b}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="prof-class" className="mb-1.5 block text-sm font-medium">
+            Class
+          </label>
+          <select
+            id="prof-class"
+            value={classLevel}
+            onChange={(e) => setClassLevel(e.target.value as ClassLevel)}
+            className="sx-input"
+          >
+            {CLASS_LEVELS.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="prof-goal" className="mb-1.5 block text-sm font-medium">
+            Exam goal
+          </label>
+          <select
+            id="prof-goal"
+            value={examGoal}
+            onChange={(e) => setExamGoal(e.target.value as ExamGoal)}
+            className="sx-input"
+          >
+            {EXAM_GOALS.map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="prof-daily-mins" className="mb-1.5 block text-sm font-medium">
+            Daily available study time (min)
+          </label>
+          <input
+            id="prof-daily-mins"
+            type="number"
+            min={30}
+            max={960}
+            step={15}
+            value={dailyMinutes}
+            onChange={(e) => setDailyMinutes(Number(e.target.value))}
+            className="sx-input"
+          />
+          <p className="mt-1 text-xs text-[var(--sx-text-muted)]">
+            Used by Backlog Recovery so your schedule stays realistic.
+          </p>
+        </div>
+        <div>
+          <label htmlFor="prof-window" className="mb-1.5 block text-sm font-medium">
+            Preferred study hours
+          </label>
+          <input
+            id="prof-window"
+            value={studyWindow}
+            onChange={(e) => setStudyWindow(e.target.value)}
+            placeholder="06:00-09:00, 17:00-21:00"
+            className="sx-input"
+          />
+        </div>
+      </div>
+
+      <div className="pt-2">
+        <Button type="submit" disabled={savingProfile}>
+          {savingProfile ? 'Saving…' : 'Save Profile'}
+        </Button>
+      </div>
+    </form>
+  );
+}
 
 export function SettingsPage() {
   const {
@@ -38,53 +212,12 @@ export function SettingsPage() {
   } = useApp();
   const { theme, setTheme } = useTheme();
 
-  const [fullName, setFullName] = useState(data.profile?.fullName ?? user?.fullName ?? '');
-  const [avatarUrl, setAvatarUrl] = useState(data.profile?.avatarUrl ?? '');
-  const [board, setBoard] = useState<EducationBoard>(data.profile?.educationBoard ?? 'CBSE');
-  const [classLevel, setClassLevel] = useState<ClassLevel>(data.profile?.classLevel ?? 'Class 12');
-  const [examGoal, setExamGoal] = useState<ExamGoal>(data.profile?.examGoal ?? 'Boards + JEE');
-  const [dailyMinutes, setDailyMinutes] = useState(data.profile?.dailyAvailableMinutes ?? 240);
-  const [studyWindow, setStudyWindow] = useState(
-    data.profile?.preferredStudyWindow ?? '06:00-09:00, 17:00-21:00'
-  );
-  const [savingProfile, setSavingProfile] = useState(false);
-
   const [newPassword, setNewPassword] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
-
-  useEffect(() => {
-    if (data.profile) {
-      setFullName(data.profile.fullName);
-      setAvatarUrl(data.profile.avatarUrl ?? '');
-      setBoard(data.profile.educationBoard);
-      setClassLevel(data.profile.classLevel);
-      setExamGoal(data.profile.examGoal);
-      setDailyMinutes(data.profile.dailyAvailableMinutes);
-      setStudyWindow(data.profile.preferredStudyWindow);
-    }
-  }, [data.profile]);
-
-  const handleSaveProfile = async (e: FormEvent) => {
-    e.preventDefault();
-    setSavingProfile(true);
-    try {
-      await updateProfile({
-        fullName: fullName.trim() || user?.fullName || 'Student',
-        avatarUrl: avatarUrl.trim() || null,
-        educationBoard: board,
-        classLevel,
-        examGoal,
-        dailyAvailableMinutes: Math.max(30, Math.min(960, Number(dailyMinutes) || 240)),
-        preferredStudyWindow: studyWindow.trim(),
-      });
-    } finally {
-      setSavingProfile(false);
-    }
-  };
 
   const handleThemeChange = async (next: ThemePreference) => {
     setTheme(next);
@@ -132,135 +265,13 @@ export function SettingsPage() {
         {/* Academic Profile */}
         <section className="sx-card p-6 lg:col-span-7">
           <h2 className="text-lg font-semibold">Student Profile</h2>
-          <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="prof-name" className="mb-1.5 block text-sm font-medium">
-                  Full name
-                </label>
-                <input
-                  id="prof-name"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="sx-input"
-                />
-              </div>
-              <div>
-                <label htmlFor="prof-email" className="mb-1.5 block text-sm font-medium">
-                  Email (account)
-                </label>
-                <input
-                  id="prof-email"
-                  type="email"
-                  disabled
-                  value={user?.email ?? ''}
-                  className="sx-input opacity-70"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="prof-avatar" className="mb-1.5 block text-sm font-medium">
-                Profile image URL (optional)
-              </label>
-              <input
-                id="prof-avatar"
-                type="url"
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-                placeholder="https://…"
-                className="sx-input"
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <label htmlFor="prof-board" className="mb-1.5 block text-sm font-medium">
-                  Education board
-                </label>
-                <select
-                  id="prof-board"
-                  value={board}
-                  onChange={(e) => setBoard(e.target.value as EducationBoard)}
-                  className="sx-input"
-                >
-                  {EDUCATION_BOARDS.map((b) => (
-                    <option key={b} value={b}>{b}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="prof-class" className="mb-1.5 block text-sm font-medium">
-                  Class
-                </label>
-                <select
-                  id="prof-class"
-                  value={classLevel}
-                  onChange={(e) => setClassLevel(e.target.value as ClassLevel)}
-                  className="sx-input"
-                >
-                  {CLASS_LEVELS.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="prof-goal" className="mb-1.5 block text-sm font-medium">
-                  Exam goal
-                </label>
-                <select
-                  id="prof-goal"
-                  value={examGoal}
-                  onChange={(e) => setExamGoal(e.target.value as ExamGoal)}
-                  className="sx-input"
-                >
-                  {EXAM_GOALS.map((g) => (
-                    <option key={g} value={g}>{g}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="prof-daily-mins" className="mb-1.5 block text-sm font-medium">
-                  Daily available study time (min)
-                </label>
-                <input
-                  id="prof-daily-mins"
-                  type="number"
-                  min={30}
-                  max={960}
-                  step={15}
-                  value={dailyMinutes}
-                  onChange={(e) => setDailyMinutes(Number(e.target.value))}
-                  className="sx-input"
-                />
-                <p className="mt-1 text-xs text-[var(--sx-text-muted)]">
-                  Used by Backlog Recovery so your schedule stays realistic.
-                </p>
-              </div>
-              <div>
-                <label htmlFor="prof-window" className="mb-1.5 block text-sm font-medium">
-                  Preferred study hours
-                </label>
-                <input
-                  id="prof-window"
-                  value={studyWindow}
-                  onChange={(e) => setStudyWindow(e.target.value)}
-                  placeholder="06:00-09:00, 17:00-21:00"
-                  className="sx-input"
-                />
-              </div>
-            </div>
-
-            <div className="pt-2">
-              <Button type="submit" disabled={savingProfile}>
-                {savingProfile ? 'Saving…' : 'Save Profile'}
-              </Button>
-            </div>
-          </form>
+          <ProfileForm
+            key={data.profile?.updatedAt ?? user?.id ?? 'init'}
+            email={user?.email ?? ''}
+            initialName={user?.fullName ?? ''}
+            profile={data.profile}
+            onSave={updateProfile}
+          />
         </section>
 
         {/* Right column: Theme, Notifications, Backend status */}

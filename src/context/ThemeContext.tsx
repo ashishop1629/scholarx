@@ -1,16 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ThemePreference } from '../shared/types';
+import { ThemeContext } from './themeContextStore';
 
 const STORAGE_KEY = 'scholarx-color-scheme';
-
-interface ThemeContextValue {
-  theme: ThemePreference;
-  resolvedTheme: 'light' | 'dark';
-  setTheme: (theme: ThemePreference) => void;
-  toggleQuick: () => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function readStoredTheme(): ThemePreference {
   try {
@@ -85,10 +77,4 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
-
-export function useTheme() {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error('useTheme must be used inside ThemeProvider');
-  return ctx;
 }

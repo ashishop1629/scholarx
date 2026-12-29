@@ -11,7 +11,7 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextStore';
 import {
   CHAPTER_STATUS_LABELS,
   CLASS_LEVELS,

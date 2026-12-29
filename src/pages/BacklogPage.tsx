@@ -10,7 +10,7 @@ import {
   Plus,
   Sparkles,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextStore';
 import { PRIORITY_LABELS, TASK_TYPE_LABELS } from '../shared/constants';
 import {
   addDays,

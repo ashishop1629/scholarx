@@ -20,7 +20,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextStore';
 import {
   formatDurationMinutes,
   formatFullDate,

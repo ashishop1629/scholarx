@@ -15,7 +15,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextStore';
 import { formatHoursCompact, todayKey } from '../shared/dateUtils';
 import {
   getChapterStatusCounts,

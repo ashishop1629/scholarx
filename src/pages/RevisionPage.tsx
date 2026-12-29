@@ -7,7 +7,7 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/appContextStore';
 import { REVISION_INTERVAL_PRESETS } from '../shared/constants';
 import { addDays, formatShortDate, todayKey } from '../shared/dateUtils';
 import type { RevisionTask } from '../shared/types';

@@ -1,19 +1,31 @@
+import { Suspense, lazy } from 'react';
 import { AlertCircle, GraduationCap, Loader2, RefreshCw } from 'lucide-react';
-import { AppProvider, useApp } from './context/AppContext';
+import { AppProvider } from './context/AppContext';
+import { useApp } from './context/appContextStore';
 import { ThemeProvider } from './context/ThemeContext';
 import { AppShell } from './components/layout/AppShell';
 import { Button } from './components/ui/Button';
 import { ToastContainer } from './components/ui/ToastContainer';
-import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AuthPage } from './pages/AuthPage';
-import { BacklogPage } from './pages/BacklogPage';
-import { ConsistencyPage } from './pages/ConsistencyPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { FocusRoomPage } from './pages/FocusRoomPage';
-import { PlannerPage } from './pages/PlannerPage';
-import { RevisionPage } from './pages/RevisionPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { SyllabusPage } from './pages/SyllabusPage';
+
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const SyllabusPage = lazy(() => import('./pages/SyllabusPage').then((m) => ({ default: m.SyllabusPage })));
+const PlannerPage = lazy(() => import('./pages/PlannerPage').then((m) => ({ default: m.PlannerPage })));
+const BacklogPage = lazy(() => import('./pages/BacklogPage').then((m) => ({ default: m.BacklogPage })));
+const FocusRoomPage = lazy(() => import('./pages/FocusRoomPage').then((m) => ({ default: m.FocusRoomPage })));
+const ConsistencyPage = lazy(() => import('./pages/ConsistencyPage').then((m) => ({ default: m.ConsistencyPage })));
+const RevisionPage = lazy(() => import('./pages/RevisionPage').then((m) => ({ default: m.RevisionPage })));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[240px] items-center justify-center gap-2 text-sm text-[var(--sx-text-muted)]">
+      <Loader2 className="h-4 w-4 animate-spin text-[var(--sx-accent)]" />
+      Loading view…
+    </div>
+  );
+}
 
 function ScholarXRouter() {
   const { user, authLoading, dataLoading, dataError, refreshData, route } = useApp();
@@ -66,15 +78,17 @@ function ScholarXRouter() {
         </div>
       )}
 
-      {route === 'dashboard' && <DashboardPage />}
-      {route === 'syllabus' && <SyllabusPage />}
-      {route === 'planner' && <PlannerPage />}
-      {route === 'backlog' && <BacklogPage />}
-      {route === 'focus' && <FocusRoomPage />}
-      {route === 'consistency' && <ConsistencyPage />}
-      {route === 'revision' && <RevisionPage />}
-      {route === 'analytics' && <AnalyticsPage />}
-      {route === 'settings' && <SettingsPage />}
+      <Suspense fallback={<PageLoader />}>
+        {route === 'dashboard' && <DashboardPage />}
+        {route === 'syllabus' && <SyllabusPage />}
+        {route === 'planner' && <PlannerPage />}
+        {route === 'backlog' && <BacklogPage />}
+        {route === 'focus' && <FocusRoomPage />}
+        {route === 'consistency' && <ConsistencyPage />}
+        {route === 'revision' && <RevisionPage />}
+        {route === 'analytics' && <AnalyticsPage />}
+        {route === 'settings' && <SettingsPage />}
+      </Suspense>
 
       <ToastContainer />
     </AppShell>

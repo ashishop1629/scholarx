@@ -16,8 +16,8 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import { useApp, type AppRoute } from '../../context/AppContext';
-import { useTheme } from '../../context/ThemeContext';
+import { useApp, type AppRoute } from '../../context/appContextStore';
+import { useTheme } from '../../context/themeContextStore';
 import { APP_NAME, APP_TAGLINE } from '../../shared/constants';
 import { formatDurationSeconds } from '../../shared/dateUtils';
 import { getBacklogTasks } from '../../shared/engines/backlogEngine';

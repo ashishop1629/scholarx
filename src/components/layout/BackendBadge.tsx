@@ -1,5 +1,5 @@
 import { Cloud, HardDrive } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
+import { useApp } from '../../context/appContextStore';
 
 export function BackendBadge({ compact = false }: { compact?: boolean }) {
   const { backendMode } = useApp();
