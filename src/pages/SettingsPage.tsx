@@ -339,16 +339,24 @@ export function SettingsPage() {
           {/* Backend Connection Status */}
           <section className="sx-card p-6 space-y-3">
             <div className="flex items-center gap-2">
-              {backendMode === 'supabase' ? (
-                <Cloud className="h-5 w-5 text-[var(--sx-success)]" />
-              ) : (
+              {backendMode === 'local' ? (
                 <HardDrive className="h-5 w-5 text-[var(--sx-accent)]" />
+              ) : (
+                <Cloud className="h-5 w-5 text-[var(--sx-success)]" />
               )}
               <h2 className="text-lg font-semibold">
-                {backendMode === 'supabase' ? 'Supabase Connected' : 'Local Preview Storage'}
+                {backendMode === 'firebase'
+                  ? 'Firebase Cloud Sync Connected'
+                  : backendMode === 'supabase'
+                    ? 'Supabase Connected'
+                    : 'Local Preview Storage'}
               </h2>
             </div>
-            {backendMode === 'supabase' ? (
+            {backendMode === 'firebase' ? (
+              <p className="text-xs text-[var(--sx-text-secondary)]">
+                Your account and study records are synced in real time to <strong>Cloud Firestore</strong> (<code className="font-mono">scholarx-db</code>) on Google Cloud (<code className="font-mono">asia-south1</code>), protected by per-user Firestore Security Rules and Firebase Auth.
+              </p>
+            ) : backendMode === 'supabase' ? (
               <p className="text-xs text-[var(--sx-text-secondary)]">
                 Your data is securely synced to Supabase PostgreSQL protected by per-user Row Level Security (RLS).
               </p>

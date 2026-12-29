@@ -12,7 +12,7 @@ import type {
   UserPreferences,
 } from './types';
 
-export type BackendMode = 'supabase' | 'local';
+export type BackendMode = 'firebase' | 'supabase' | 'local';
 
 export interface AuthService {
   readonly mode: BackendMode;

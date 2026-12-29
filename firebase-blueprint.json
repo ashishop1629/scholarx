@@ -1,0 +1,857 @@
+{
+  "entities": {
+    "Profile": {
+      "title": "Student Profile",
+      "description": "Personal academic profile owned strictly by the authenticated student.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Matches Firebase Auth UID.",
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Student display name.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "description": "Student email address (private).",
+          "maxLength": 320
+        },
+        "avatarUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional profile image URL.",
+          "maxLength": 2048
+        },
+        "educationBoard": {
+          "type": "string",
+          "enum": [
+            "CBSE",
+            "ICSE",
+            "State Board",
+            "IB",
+            "Other"
+          ]
+        },
+        "classLevel": {
+          "type": "string",
+          "enum": [
+            "Class 11",
+            "Class 12",
+            "Dropper",
+            "Other"
+          ]
+        },
+        "examGoal": {
+          "type": "string",
+          "enum": [
+            "Boards Only",
+            "JEE Main & Advanced",
+            "NEET UG",
+            "CUET",
+            "Boards + JEE",
+            "Boards + NEET",
+            "Other"
+          ]
+        },
+        "dailyAvailableMinutes": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 960
+        },
+        "preferredStudyWindow": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "fullName",
+        "email",
+        "educationBoard",
+        "classLevel",
+        "examGoal",
+        "dailyAvailableMinutes",
+        "preferredStudyWindow",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "User Preferences",
+      "description": "Theme, backlog pacing guardrails, focus defaults, and notification flags.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "system",
+            "light",
+            "dark"
+          ]
+        },
+        "backlogRecoveryPaused": {
+          "type": "boolean"
+        },
+        "backlogDailyCapMinutes": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 480
+        },
+        "defaultFocusMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 180
+        },
+        "weeklyTargetDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "notifyTaskReminders": {
+          "type": "boolean"
+        },
+        "notifyRevisionDue": {
+          "type": "boolean"
+        },
+        "notifyWeeklySummary": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "userId",
+        "theme",
+        "backlogRecoveryPaused",
+        "backlogDailyCapMinutes",
+        "defaultFocusMinutes",
+        "weeklyTargetDays",
+        "notifyTaskReminders",
+        "notifyRevisionDue",
+        "notifyWeeklySummary",
+        "updatedAt"
+      ]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Custom academic subject added by the student.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "sortOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "code",
+        "color",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Chapter": {
+      "title": "Chapter",
+      "description": "Chapter belonging to a subject with 4-pillar progress and prerequisite links.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subjectId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "examWeightage": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_started",
+            "learning",
+            "practice_pending",
+            "revision_due",
+            "completed"
+          ]
+        },
+        "lectureProgress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "notesProgress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "practiceProgress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "revisionProgress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "prerequisiteChapterIds": {
+          "type": "array",
+          "maxItems": 30
+        },
+        "estimatedHours": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 100
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "sortOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "subjectId",
+        "title",
+        "priority",
+        "examWeightage",
+        "status",
+        "lectureProgress",
+        "notesProgress",
+        "practiceProgress",
+        "revisionProgress",
+        "prerequisiteChapterIds",
+        "estimatedHours",
+        "notes",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Topic": {
+      "title": "Topic",
+      "description": "Individual topic checklist item inside a chapter.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "chapterId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "needs_study",
+            "needs_practice",
+            "understood"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "chapterId",
+        "title",
+        "completed",
+        "confidence",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "Study Task",
+      "description": "Planned or backlog study task preserving original date and reschedule history.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subjectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "chapterId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "parentTaskId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "taskType": {
+          "type": "string",
+          "enum": [
+            "lecture",
+            "notes",
+            "practice",
+            "revision",
+            "study",
+            "mock_test"
+          ]
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 480
+        },
+        "priority": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "scheduledDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "originalDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "in_progress",
+            "completed",
+            "missed",
+            "rescheduled"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "inBacklog": {
+          "type": "boolean"
+        },
+        "backlogRecovered": {
+          "type": "boolean"
+        },
+        "rescheduleCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "taskType",
+        "durationMinutes",
+        "priority",
+        "scheduledDate",
+        "originalDate",
+        "status",
+        "notes",
+        "inBacklog",
+        "backlogRecovered",
+        "rescheduleCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FocusSession": {
+      "title": "Focus Session",
+      "description": "User-started countdown or stopwatch focus session excluding paused time.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subjectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "chapterId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "taskId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "countdown",
+            "stopwatch"
+          ]
+        },
+        "plannedMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 480
+        },
+        "actualSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "startedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "endedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "paused",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "mode",
+        "plannedMinutes",
+        "actualSeconds",
+        "startedAt",
+        "status",
+        "notes",
+        "createdAt"
+      ]
+    },
+    "RevisionTask": {
+      "title": "Revision Task",
+      "description": "Flexible chapter revision queue item with confidence rating.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subjectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "chapterId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "intervalDays": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365
+        },
+        "revisionRound": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "upcoming",
+            "completed",
+            "missed",
+            "rescheduled"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "understood",
+            "needs_practice"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "completedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "chapterId",
+        "dueDate",
+        "intervalDays",
+        "revisionRound",
+        "status",
+        "confidence",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyActivity": {
+      "title": "Study Activity",
+      "description": "Daily aggregated consistency record keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "activityDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "focusedSeconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        },
+        "tasksCompleted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "sessionsCompleted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "revisionsCompleted": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "backlogRecovered": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "activityDate",
+        "focusedSeconds",
+        "tasksCompleted",
+        "sessionsCompleted",
+        "revisionsCompleted",
+        "backlogRecovered",
+        "updatedAt"
+      ]
+    },
+    "TestResult": {
+      "title": "Test Result",
+      "description": "Student-entered mock/unit test scores and accuracy stats.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subjectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "testDate": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxScore": {
+          "type": "number",
+          "minimum": 0.5
+        },
+        "correctCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "incorrectCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "unattemptedCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "testDate",
+        "score",
+        "maxScore",
+        "correctCount",
+        "incorrectCount",
+        "unattemptedCount",
+        "notes",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "Profile",
+      "description": "Private student profile owned by userId."
+    },
+    "/user_preferences/{userId}": {
+      "schema": "UserPreferences",
+      "description": "Private student preferences owned by userId."
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": "Subject",
+      "description": "User-owned subjects."
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": "Chapter",
+      "description": "User-owned chapters."
+    },
+    "/users/{userId}/topics/{topicId}": {
+      "schema": "Topic",
+      "description": "User-owned topics."
+    },
+    "/users/{userId}/study_tasks/{taskId}": {
+      "schema": "StudyTask",
+      "description": "User-owned planner and backlog tasks."
+    },
+    "/users/{userId}/focus_sessions/{sessionId}": {
+      "schema": "FocusSession",
+      "description": "User-owned focus sessions."
+    },
+    "/users/{userId}/revision_tasks/{revisionId}": {
+      "schema": "RevisionTask",
+      "description": "User-owned revision queue tasks."
+    },
+    "/users/{userId}/study_activity/{dateKey}": {
+      "schema": "StudyActivity",
+      "description": "User-owned daily consistency aggregates."
+    },
+    "/users/{userId}/test_results/{testId}": {
+      "schema": "TestResult",
+      "description": "User-owned test score records."
+    }
+  }
+}

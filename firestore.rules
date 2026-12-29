@@ -1,0 +1,708 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — ScholarX
+// ===============================================================
+//
+// All collections are strictly single-owner per authenticated student.
+// No public reads, no cross-user reads/writes, no unauthenticated access,
+// and no wildcard allow rules.
+//
+// Collection: /users/{userId}
+// Document ID: Firebase Auth UID (userId)
+// Fields:
+//   - id: string (required, immutable, == userId, 1..128)
+//   - fullName: string (required, 1..120)
+//   - email: string (required, immutable, valid email, 3..320, matches token email on create when email_verified == true)
+//   - avatarUrl: string | null (optional, null or valid http/https URL, <= 2048)
+//   - educationBoard: string (required, enum: CBSE | ICSE | State Board | IB | Other)
+//   - classLevel: string (required, enum: Class 11 | Class 12 | Dropper | Other)
+//   - examGoal: string (required, enum: Boards Only | JEE Main & Advanced | NEET UG | CUET | Boards + JEE | Boards + NEET | Other)
+//   - dailyAvailableMinutes: int (required, 30..960)
+//   - preferredStudyWindow: string (required, 0..160)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /user_preferences/{userId}
+// Document ID: Firebase Auth UID (userId)
+// Fields:
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - theme: string (required, enum: system | light | dark)
+//   - backlogRecoveryPaused: bool (required)
+//   - backlogDailyCapMinutes: int (required, 30..480)
+//   - defaultFocusMinutes: int (required, 5..180)
+//   - weeklyTargetDays: int (required, 1..7)
+//   - notifyTaskReminders: bool (required)
+//   - notifyRevisionDue: bool (required)
+//   - notifyWeeklySummary: bool (required)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/subjects/{subjectId}
+// Document ID: subjectId
+// Fields:
+//   - id: string (required, immutable, == subjectId, 1..128)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - name: string (required, 1..80)
+//   - code: string (required, 1..16)
+//   - color: string (required, 1..32)
+//   - sortOrder: int (required, 0..1000)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/chapters/{chapterId}
+// Document ID: chapterId
+// Fields:
+//   - id: string (required, immutable, == chapterId, 1..128)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - subjectId: string (required, 1..128)
+//   - title: string (required, 1..140)
+//   - priority: string (required, enum: low | medium | high)
+//   - examWeightage: string (required, enum: low | medium | high)
+//   - status: string (required, enum: not_started | learning | practice_pending | revision_due | completed)
+//   - lectureProgress: int (required, 0..100)
+//   - notesProgress: int (required, 0..100)
+//   - practiceProgress: int (required, 0..100)
+//   - revisionProgress: int (required, 0..100)
+//   - prerequisiteChapterIds: list<string> (required, <= 30 items, each 1..128, cannot include self)
+//   - estimatedHours: number (required, 0.5..100)
+//   - notes: string (required, 0..4000)
+//   - sortOrder: int (required, 0..1000)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/topics/{topicId}
+// Document ID: topicId
+// Fields:
+//   - id: string (required, immutable, == topicId, 1..128)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - chapterId: string (required, immutable, 1..128)
+//   - title: string (required, 1..160)
+//   - completed: bool (required)
+//   - confidence: string (required, enum: needs_study | needs_practice | understood)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/study_tasks/{taskId}
+// Document ID: taskId
+// Fields:
+//   - id: string (required, immutable, == taskId, 1..128)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - subjectId: string | null (optional, null or 1..128)
+//   - chapterId: string | null (optional, null or 1..128)
+//   - parentTaskId: string | null (optional, null or 1..128, != id)
+//   - title: string (required, 1..180)
+//   - taskType: string (required, enum: lecture | notes | practice | revision | study | mock_test)
+//   - durationMinutes: int (required, 10..480)
+//   - priority: string (required, enum: low | medium | high)
+//   - scheduledDate: string (required, YYYY-MM-DD, <= 16)
+//   - originalDate: string (required, immutable, YYYY-MM-DD, <= 16)
+//   - status: string (required, enum: pending | in_progress | completed | missed | rescheduled)
+//   - notes: string (required, 0..4000)
+//   - inBacklog: bool (required)
+//   - backlogRecovered: bool (required)
+//   - rescheduleCount: int (required, 0..1000)
+//   - completedAt: string | null (optional, null or ISO 8601, <= 64)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/focus_sessions/{sessionId}
+// Document ID: sessionId
+// Fields:
+//   - id: string (required, immutable, == sessionId, 1..128)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - subjectId: string | null (optional, null or 1..128)
+//   - chapterId: string | null (optional, null or 1..128)
+//   - taskId: string | null (optional, null or 1..128)
+//   - mode: string (required, immutable, enum: countdown | stopwatch)
+//   - plannedMinutes: int (required, 0..480)
+//   - actualSeconds: int (required, 0..86400)
+//   - startedAt: string (required, immutable, ISO 8601, <= 64)
+//   - endedAt: string | null (optional, null or ISO 8601, <= 64)
+//   - status: string (required, enum: running | paused | completed | cancelled; terminal states lock all fields except notes)
+//   - notes: string (required, 0..2000)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/revision_tasks/{revisionId}
+// Document ID: revisionId
+// Fields:
+//   - id: string (required, immutable, == revisionId, 1..128)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - subjectId: string | null (optional, null or 1..128)
+//   - chapterId: string (required, immutable, 1..128)
+//   - dueDate: string (required, YYYY-MM-DD, <= 16)
+//   - intervalDays: int (required, 1..365)
+//   - revisionRound: int (required, 1..100)
+//   - status: string (required, enum: upcoming | completed | missed | rescheduled)
+//   - confidence: string (required, enum: pending | understood | needs_practice)
+//   - notes: string (required, 0..2000)
+//   - completedAt: string | null (optional, null or ISO 8601, <= 64)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/study_activity/{dateKey}
+// Document ID: YYYY-MM-DD (dateKey)
+// Fields:
+//   - id: string (required, immutable, == dateKey, <= 16)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - activityDate: string (required, immutable, == dateKey, YYYY-MM-DD, <= 16)
+//   - focusedSeconds: int (required, 0..86400)
+//   - tasksCompleted: int (required, 0..500)
+//   - sessionsCompleted: int (required, 0..500)
+//   - revisionsCompleted: int (required, 0..500)
+//   - backlogRecovered: int (required, 0..500)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /users/{userId}/test_results/{testId}
+// Document ID: testId
+// Fields:
+//   - id: string (required, immutable, == testId, 1..128)
+//   - userId: string (required, immutable, == userId, 1..128)
+//   - subjectId: string | null (optional, null or 1..128)
+//   - title: string (required, 1..140)
+//   - testDate: string (required, YYYY-MM-DD, <= 16)
+//   - score: number (required, 0..maxScore)
+//   - maxScore: number (required, 0.5..100000)
+//   - correctCount: int (required, 0..2000)
+//   - incorrectCount: int (required, 0..2000)
+//   - unattemptedCount: int (required, 0..2000)
+//   - notes: string (required, 0..2000)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//
+// ===============================================================
+// Access Matrix
+// ===============================================================
+//
+// Path                                       | Unauth | Other User | Owner (uid == userId)
+// -------------------------------------------|--------|------------|----------------------
+// /users/{userId}                            | Deny   | Deny       | read, create, update, delete (validated)
+// /user_preferences/{userId}                 | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/subjects/{subjectId}       | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/chapters/{chapterId}       | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/topics/{topicId}           | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/study_tasks/{taskId}       | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/focus_sessions/{sessionId} | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/revision_tasks/{revId}     | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/study_activity/{dateKey}   | Deny   | Deny       | read, create, update, delete (validated)
+// /users/{userId}/test_results/{testId}      | Deny   | Deny       | read, create, update, delete (validated)
+// /** (all other paths)                      | Deny   | Deny       | Deny
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() &&
+        request.auth.uid == userId;
+    }
+
+    function hasRequiredAndOnlyFields(data, requiredFields, allowedFields) {
+      return data.keys().hasAll(requiredFields) &&
+        data.keys().hasOnly(allowedFields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string &&
+        val.size() >= minLen &&
+        val.size() <= maxLen;
+    }
+
+    function isValidId(val) {
+      return isBoundedString(val, 1, 128);
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int &&
+        val >= minVal &&
+        val <= maxVal;
+    }
+
+    function isNumberInRange(val, minVal, maxVal) {
+      return (val is int || val is float) &&
+        val >= minVal &&
+        val <= maxVal;
+    }
+
+    function isValidEmail(email) {
+      return isBoundedString(email, 3, 320) &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return isBoundedString(url, 8, 2048) &&
+        url.matches("^https?://[a-zA-Z0-9.-]+(:[0-9]+)?([/?#].*)?$");
+    }
+
+    function isValidDateKey(val) {
+      return val is string &&
+        val.size() == 10 &&
+        val.matches("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$");
+    }
+
+    function isValidIsoTimestamp(val) {
+      return isBoundedString(val, 20, 64) &&
+        val.matches("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d([.]\\d{1,9})?(Z|[+-]([01]\\d|2[0-3]):[0-5]\\d)$");
+    }
+
+    function isValidOptionalNullableId(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidId(data[field]);
+    }
+
+    function isValidOptionalNullableIsoTimestamp(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidIsoTimestamp(data[field]);
+    }
+
+    function isValidOptionalNullableUrl(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidUrl(data[field]);
+    }
+
+    function isValidIdAt(ids, idx) {
+      return ids.size() <= idx || isValidId(ids[idx]);
+    }
+
+    function isValidIdRange0to9(ids) {
+      return isValidIdAt(ids, 0) && isValidIdAt(ids, 1) && isValidIdAt(ids, 2) &&
+        isValidIdAt(ids, 3) && isValidIdAt(ids, 4) && isValidIdAt(ids, 5) &&
+        isValidIdAt(ids, 6) && isValidIdAt(ids, 7) && isValidIdAt(ids, 8) &&
+        isValidIdAt(ids, 9);
+    }
+
+    function isValidIdRange10to19(ids) {
+      return isValidIdAt(ids, 10) && isValidIdAt(ids, 11) && isValidIdAt(ids, 12) &&
+        isValidIdAt(ids, 13) && isValidIdAt(ids, 14) && isValidIdAt(ids, 15) &&
+        isValidIdAt(ids, 16) && isValidIdAt(ids, 17) && isValidIdAt(ids, 18) &&
+        isValidIdAt(ids, 19);
+    }
+
+    function isValidIdRange20to29(ids) {
+      return isValidIdAt(ids, 20) && isValidIdAt(ids, 21) && isValidIdAt(ids, 22) &&
+        isValidIdAt(ids, 23) && isValidIdAt(ids, 24) && isValidIdAt(ids, 25) &&
+        isValidIdAt(ids, 26) && isValidIdAt(ids, 27) && isValidIdAt(ids, 28) &&
+        isValidIdAt(ids, 29);
+    }
+
+    function isValidIdList(ids) {
+      return ids is list &&
+        ids.size() <= 30 &&
+        isValidIdRange0to9(ids) &&
+        isValidIdRange10to19(ids) &&
+        isValidIdRange20to29(ids);
+    }
+
+    function isValidFocusStatusTransition(prevStatus, nextStatus) {
+      return nextStatus == prevStatus ||
+        (prevStatus == 'running' && nextStatus in ['paused', 'completed', 'cancelled']) ||
+        (prevStatus == 'paused' && nextStatus in ['running', 'completed', 'cancelled']);
+    }
+
+    // ===============================================================
+    // Domain Validators (invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidProfile(data, userId) {
+      let required = [
+        'id', 'fullName', 'email', 'educationBoard', 'classLevel',
+        'examGoal', 'dailyAvailableMinutes', 'preferredStudyWindow',
+        'createdAt', 'updatedAt'
+      ];
+      let allowed = [
+        'id', 'fullName', 'email', 'avatarUrl', 'educationBoard', 'classLevel',
+        'examGoal', 'dailyAvailableMinutes', 'preferredStudyWindow',
+        'createdAt', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, required, allowed) &&
+        isValidId(data.id) &&
+        data.id == userId &&
+        isBoundedString(data.fullName, 1, 120) &&
+        isValidEmail(data.email) &&
+        isValidOptionalNullableUrl(data, 'avatarUrl') &&
+        data.educationBoard in ['CBSE', 'ICSE', 'State Board', 'IB', 'Other'] &&
+        data.classLevel in ['Class 11', 'Class 12', 'Dropper', 'Other'] &&
+        data.examGoal in ['Boards Only', 'JEE Main & Advanced', 'NEET UG', 'CUET', 'Boards + JEE', 'Boards + NEET', 'Other'] &&
+        isIntInRange(data.dailyAvailableMinutes, 30, 960) &&
+        isBoundedString(data.preferredStudyWindow, 0, 160) &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidUserPreferences(data, userId) {
+      let fields = [
+        'userId', 'theme', 'backlogRecoveryPaused', 'backlogDailyCapMinutes',
+        'defaultFocusMinutes', 'weeklyTargetDays', 'notifyTaskReminders',
+        'notifyRevisionDue', 'notifyWeeklySummary', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, fields, fields) &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        data.theme in ['system', 'light', 'dark'] &&
+        data.backlogRecoveryPaused is bool &&
+        isIntInRange(data.backlogDailyCapMinutes, 30, 480) &&
+        isIntInRange(data.defaultFocusMinutes, 5, 180) &&
+        isIntInRange(data.weeklyTargetDays, 1, 7) &&
+        data.notifyTaskReminders is bool &&
+        data.notifyRevisionDue is bool &&
+        data.notifyWeeklySummary is bool &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidSubject(data, userId, subjectId) {
+      let fields = [
+        'id', 'userId', 'name', 'code', 'color',
+        'sortOrder', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, fields, fields) &&
+        isValidId(data.id) &&
+        data.id == subjectId &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isBoundedString(data.name, 1, 80) &&
+        isBoundedString(data.code, 1, 16) &&
+        isBoundedString(data.color, 1, 32) &&
+        isIntInRange(data.sortOrder, 0, 1000) &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidChapter(data, userId, chapterId) {
+      let fields = [
+        'id', 'userId', 'subjectId', 'title', 'priority', 'examWeightage',
+        'status', 'lectureProgress', 'notesProgress', 'practiceProgress',
+        'revisionProgress', 'prerequisiteChapterIds', 'estimatedHours',
+        'notes', 'sortOrder', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, fields, fields) &&
+        isValidId(data.id) &&
+        data.id == chapterId &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isValidId(data.subjectId) &&
+        isBoundedString(data.title, 1, 140) &&
+        data.priority in ['low', 'medium', 'high'] &&
+        data.examWeightage in ['low', 'medium', 'high'] &&
+        data.status in ['not_started', 'learning', 'practice_pending', 'revision_due', 'completed'] &&
+        isIntInRange(data.lectureProgress, 0, 100) &&
+        isIntInRange(data.notesProgress, 0, 100) &&
+        isIntInRange(data.practiceProgress, 0, 100) &&
+        isIntInRange(data.revisionProgress, 0, 100) &&
+        isValidIdList(data.prerequisiteChapterIds) &&
+        !(data.id in data.prerequisiteChapterIds) &&
+        isNumberInRange(data.estimatedHours, 0.5, 100) &&
+        isBoundedString(data.notes, 0, 4000) &&
+        isIntInRange(data.sortOrder, 0, 1000) &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidTopic(data, userId, topicId) {
+      let fields = [
+        'id', 'userId', 'chapterId', 'title', 'completed',
+        'confidence', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, fields, fields) &&
+        isValidId(data.id) &&
+        data.id == topicId &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isValidId(data.chapterId) &&
+        isBoundedString(data.title, 1, 160) &&
+        data.completed is bool &&
+        data.confidence in ['needs_study', 'needs_practice', 'understood'] &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidStudyTask(data, userId, taskId) {
+      let required = [
+        'id', 'userId', 'title', 'taskType', 'durationMinutes', 'priority',
+        'scheduledDate', 'originalDate', 'status', 'notes', 'inBacklog',
+        'backlogRecovered', 'rescheduleCount', 'createdAt', 'updatedAt'
+      ];
+      let allowed = [
+        'id', 'userId', 'subjectId', 'chapterId', 'parentTaskId',
+        'title', 'taskType', 'durationMinutes', 'priority',
+        'scheduledDate', 'originalDate', 'status', 'notes', 'inBacklog',
+        'backlogRecovered', 'rescheduleCount', 'completedAt',
+        'createdAt', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, required, allowed) &&
+        isValidId(data.id) &&
+        data.id == taskId &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isValidOptionalNullableId(data, 'subjectId') &&
+        isValidOptionalNullableId(data, 'chapterId') &&
+        isValidOptionalNullableId(data, 'parentTaskId') &&
+        (!('parentTaskId' in data) || data.parentTaskId != data.id) &&
+        isBoundedString(data.title, 1, 180) &&
+        data.taskType in ['lecture', 'notes', 'practice', 'revision', 'study', 'mock_test'] &&
+        isIntInRange(data.durationMinutes, 10, 480) &&
+        data.priority in ['low', 'medium', 'high'] &&
+        isValidDateKey(data.scheduledDate) &&
+        isValidDateKey(data.originalDate) &&
+        data.status in ['pending', 'in_progress', 'completed', 'missed', 'rescheduled'] &&
+        isBoundedString(data.notes, 0, 4000) &&
+        data.inBacklog is bool &&
+        data.backlogRecovered is bool &&
+        isIntInRange(data.rescheduleCount, 0, 1000) &&
+        isValidOptionalNullableIsoTimestamp(data, 'completedAt') &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidFocusSession(data, userId, sessionId) {
+      let required = [
+        'id', 'userId', 'mode', 'plannedMinutes', 'actualSeconds',
+        'startedAt', 'status', 'notes', 'createdAt'
+      ];
+      let allowed = [
+        'id', 'userId', 'subjectId', 'chapterId', 'taskId',
+        'mode', 'plannedMinutes', 'actualSeconds',
+        'startedAt', 'endedAt', 'status', 'notes', 'createdAt'
+      ];
+      return hasRequiredAndOnlyFields(data, required, allowed) &&
+        isValidId(data.id) &&
+        data.id == sessionId &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isValidOptionalNullableId(data, 'subjectId') &&
+        isValidOptionalNullableId(data, 'chapterId') &&
+        isValidOptionalNullableId(data, 'taskId') &&
+        data.mode in ['countdown', 'stopwatch'] &&
+        isIntInRange(data.plannedMinutes, 0, 480) &&
+        isIntInRange(data.actualSeconds, 0, 86400) &&
+        isValidIsoTimestamp(data.startedAt) &&
+        isValidOptionalNullableIsoTimestamp(data, 'endedAt') &&
+        data.status in ['running', 'paused', 'completed', 'cancelled'] &&
+        isBoundedString(data.notes, 0, 2000) &&
+        isValidIsoTimestamp(data.createdAt);
+    }
+
+    function isValidRevisionTask(data, userId, revisionId) {
+      let required = [
+        'id', 'userId', 'chapterId', 'dueDate', 'intervalDays',
+        'revisionRound', 'status', 'confidence', 'notes',
+        'createdAt', 'updatedAt'
+      ];
+      let allowed = [
+        'id', 'userId', 'subjectId', 'chapterId', 'dueDate', 'intervalDays',
+        'revisionRound', 'status', 'confidence', 'notes', 'completedAt',
+        'createdAt', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, required, allowed) &&
+        isValidId(data.id) &&
+        data.id == revisionId &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isValidOptionalNullableId(data, 'subjectId') &&
+        isValidId(data.chapterId) &&
+        isValidDateKey(data.dueDate) &&
+        isIntInRange(data.intervalDays, 1, 365) &&
+        isIntInRange(data.revisionRound, 1, 100) &&
+        data.status in ['upcoming', 'completed', 'missed', 'rescheduled'] &&
+        data.confidence in ['pending', 'understood', 'needs_practice'] &&
+        isBoundedString(data.notes, 0, 2000) &&
+        isValidOptionalNullableIsoTimestamp(data, 'completedAt') &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidStudyActivity(data, userId, dateKey) {
+      let fields = [
+        'id', 'userId', 'activityDate', 'focusedSeconds', 'tasksCompleted',
+        'sessionsCompleted', 'revisionsCompleted', 'backlogRecovered',
+        'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, fields, fields) &&
+        isValidDateKey(dateKey) &&
+        data.id is string &&
+        data.id == dateKey &&
+        data.id.size() <= 16 &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isValidDateKey(data.activityDate) &&
+        data.activityDate == dateKey &&
+        isIntInRange(data.focusedSeconds, 0, 86400) &&
+        isIntInRange(data.tasksCompleted, 0, 500) &&
+        isIntInRange(data.sessionsCompleted, 0, 500) &&
+        isIntInRange(data.revisionsCompleted, 0, 500) &&
+        isIntInRange(data.backlogRecovered, 0, 500) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidTestResult(data, userId, testId) {
+      let required = [
+        'id', 'userId', 'title', 'testDate', 'score', 'maxScore',
+        'correctCount', 'incorrectCount', 'unattemptedCount',
+        'notes', 'createdAt'
+      ];
+      let allowed = [
+        'id', 'userId', 'subjectId', 'title', 'testDate', 'score', 'maxScore',
+        'correctCount', 'incorrectCount', 'unattemptedCount',
+        'notes', 'createdAt'
+      ];
+      return hasRequiredAndOnlyFields(data, required, allowed) &&
+        isValidId(data.id) &&
+        data.id == testId &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        isValidOptionalNullableId(data, 'subjectId') &&
+        isBoundedString(data.title, 1, 140) &&
+        isValidDateKey(data.testDate) &&
+        isNumberInRange(data.maxScore, 0.5, 100000) &&
+        isNumberInRange(data.score, 0, data.maxScore) &&
+        isIntInRange(data.correctCount, 0, 2000) &&
+        isIntInRange(data.incorrectCount, 0, 2000) &&
+        isIntInRange(data.unattemptedCount, 0, 2000) &&
+        isBoundedString(data.notes, 0, 2000) &&
+        isValidIsoTimestamp(data.createdAt);
+    }
+
+    // ===============================================================
+    // Collection Rules (strictly single-owner, least privilege)
+    // ===============================================================
+
+    // 1. Private Student Profile (contains PII: email)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      // Verified auth tokens must match the profile email. Unverified email/password
+      // sign-ups may create their own private profile document because users/{userId}.email
+      // is strictly single-owner PII and never used for ACLs, invites, or admin checks;
+      // email remains immutable after creation.
+      allow create: if isOwner(userId) &&
+        isValidProfile(request.resource.data, userId) &&
+        (!('email_verified' in request.auth.token && request.auth.token.email_verified == true) ||
+          ('email' in request.auth.token &&
+           request.auth.token.email is string &&
+           request.resource.data.email.lower() == request.auth.token.email.lower()));
+      allow update: if isOwner(userId) &&
+        isValidProfile(request.resource.data, userId) &&
+        areImmutableFieldsUnchanged(['id', 'email', 'createdAt']);
+      allow delete: if isOwner(userId);
+
+      // 3. Subjects
+      match /subjects/{subjectId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidSubject(request.resource.data, userId, subjectId);
+        allow update: if isOwner(userId) &&
+          isValidSubject(request.resource.data, userId, subjectId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      // 4. Chapters
+      match /chapters/{chapterId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidChapter(request.resource.data, userId, chapterId);
+        allow update: if isOwner(userId) &&
+          isValidChapter(request.resource.data, userId, chapterId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      // 5. Topics
+      match /topics/{topicId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidTopic(request.resource.data, userId, topicId);
+        allow update: if isOwner(userId) &&
+          isValidTopic(request.resource.data, userId, topicId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'chapterId', 'createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      // 6. Study Tasks (planner & backlog)
+      match /study_tasks/{taskId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidStudyTask(request.resource.data, userId, taskId);
+        allow update: if isOwner(userId) &&
+          isValidStudyTask(request.resource.data, userId, taskId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'originalDate', 'createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      // 7. Focus Sessions
+      match /focus_sessions/{sessionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidFocusSession(request.resource.data, userId, sessionId);
+        allow update: if isOwner(userId) &&
+          isValidFocusSession(request.resource.data, userId, sessionId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'mode', 'startedAt', 'createdAt']) &&
+          isValidFocusStatusTransition(resource.data.status, request.resource.data.status) &&
+          (!(resource.data.status in ['completed', 'cancelled']) ||
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes']));
+        allow delete: if isOwner(userId);
+      }
+
+      // 8. Revision Tasks
+      match /revision_tasks/{revisionId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidRevisionTask(request.resource.data, userId, revisionId);
+        allow update: if isOwner(userId) &&
+          isValidRevisionTask(request.resource.data, userId, revisionId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'chapterId', 'createdAt']);
+        allow delete: if isOwner(userId);
+      }
+
+      // 9. Study Activity (daily consistency aggregates keyed by YYYY-MM-DD)
+      match /study_activity/{dateKey} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidStudyActivity(request.resource.data, userId, dateKey);
+        allow update: if isOwner(userId) &&
+          isValidStudyActivity(request.resource.data, userId, dateKey) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'activityDate']);
+        allow delete: if isOwner(userId);
+      }
+
+      // 10. Test Results
+      match /test_results/{testId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidTestResult(request.resource.data, userId, testId);
+        allow update: if isOwner(userId) &&
+          isValidTestResult(request.resource.data, userId, testId) &&
+          areImmutableFieldsUnchanged(['id', 'userId', 'createdAt']);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // 2. Private User Preferences
+    match /user_preferences/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        isValidUserPreferences(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+        isValidUserPreferences(request.resource.data, userId) &&
+        areImmutableFieldsUnchanged(['userId']);
+      allow delete: if isOwner(userId);
+    }
+
+    // Explicit default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

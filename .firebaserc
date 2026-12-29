@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "adroit-quality-wtpdm",
+    "production": "adroit-quality-wtpdm"
+  }
+}

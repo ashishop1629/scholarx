@@ -83,7 +83,19 @@ export function AuthPage() {
     try {
       await authService.signInWithGoogle();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google sign-in is unavailable right now.');
+      const msg = err instanceof Error ? err.message : 'Google sign-in is unavailable right now.';
+      if (
+        msg.includes('popup-blocked') ||
+        msg.includes('popup-closed-by-user') ||
+        msg.includes('cancelled-popup-request') ||
+        msg.includes('unauthorized-domain')
+      ) {
+        setError(
+          'Google sign-in popup was blocked or closed. Please allow popups or open ScholarX directly in a browser tab.'
+        );
+      } else {
+        setError(msg);
+      }
     }
   };
 
