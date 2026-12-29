@@ -13,6 +13,7 @@ import {
   Moon,
   RefreshCw,
   Settings,
+  ShieldCheck,
   Sun,
   X,
 } from 'lucide-react';
@@ -27,7 +28,7 @@ const NAV_ITEMS: Array<{
   id: AppRoute;
   label: string;
   icon: typeof LayoutDashboard;
-  group: 'core' | 'growth';
+  group: 'core' | 'growth' | 'admin';
 }> = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, group: 'core' },
   { id: 'syllabus', label: 'Syllabus', icon: BookOpen, group: 'core' },
@@ -38,10 +39,11 @@ const NAV_ITEMS: Array<{
   { id: 'revision', label: 'Revision Centre', icon: RefreshCw, group: 'growth' },
   { id: 'analytics', label: 'Analytics', icon: BarChart3, group: 'growth' },
   { id: 'settings', label: 'Settings', icon: Settings, group: 'growth' },
+  { id: 'admin', label: 'Admin Panel', icon: ShieldCheck, group: 'admin' },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user, data, route, setRoute, signOut, timer } = useApp();
+  const { user, data, appConfig, route, setRoute, signOut, timer } = useApp();
   const { resolvedTheme, toggleQuick } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -152,6 +154,37 @@ export function AppShell({ children }: { children: ReactNode }) {
             );
           })}
         </ul>
+
+        {user?.isAdmin && (
+          <>
+            <div className="mt-6 mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-[var(--sx-text-muted)]">
+              Owner
+            </div>
+            <ul className="space-y-1">
+              {NAV_ITEMS.filter((i) => i.group === 'admin').map((item) => {
+                const Icon = item.icon;
+                const active = route === item.id;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => navigate(item.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[var(--sx-accent-soft)] text-[var(--sx-accent-text)]'
+                          : 'text-[var(--sx-text-secondary)] hover:bg-[var(--sx-surface-subtle)] hover:text-[var(--sx-text)]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
       </nav>
 
       {/* Footer user card */}
@@ -270,6 +303,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         <main className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 lg:px-8 lg:py-7">
+          {appConfig?.maintenanceBanner && appConfig.maintenanceMessage && (
+            <div
+              role="status"
+              className="mb-5 rounded-xl border border-[var(--sx-warning)]/30 bg-[var(--sx-warning-soft)] px-4 py-3 text-sm text-[var(--sx-warning)]"
+            >
+              {appConfig.maintenanceMessage}
+            </div>
+          )}
           {children}
         </main>
       </div>

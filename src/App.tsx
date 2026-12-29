@@ -17,6 +17,7 @@ const ConsistencyPage = lazy(() => import('./pages/ConsistencyPage').then((m) =>
 const RevisionPage = lazy(() => import('./pages/RevisionPage').then((m) => ({ default: m.RevisionPage })));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
 
 function PageLoader() {
   return (
@@ -88,6 +89,7 @@ function ScholarXRouter() {
         {route === 'revision' && <RevisionPage />}
         {route === 'analytics' && <AnalyticsPage />}
         {route === 'settings' && <SettingsPage />}
+        {route === 'admin' && <AdminPage />}
       </Suspense>
 
       <ToastContainer />

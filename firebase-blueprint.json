@@ -810,6 +810,108 @@
         "notes",
         "createdAt"
       ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform-wide announcement managed exclusively by the verified owner admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "info",
+            "success",
+            "warning"
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "message",
+        "tone",
+        "active",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppConfig": {
+      "title": "App Config",
+      "description": "Global platform configuration (maintenance banner, starter templates toggle, defaults).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": [
+            "global"
+          ]
+        },
+        "maintenanceBanner": {
+          "type": "boolean"
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "allowStarterTemplates": {
+          "type": "boolean"
+        },
+        "defaultDailyAvailableMinutes": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 720
+        },
+        "supportEmail": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "id",
+        "maintenanceBanner",
+        "maintenanceMessage",
+        "allowStarterTemplates",
+        "defaultDailyAvailableMinutes",
+        "supportEmail",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -852,6 +954,14 @@
     "/users/{userId}/test_results/{testId}": {
       "schema": "TestResult",
       "description": "User-owned test score records."
+    },
+    "/announcements/{announcementId}": {
+      "schema": "Announcement",
+      "description": "Active announcements readable by authenticated users; writeable only by verified owner admin."
+    },
+    "/app_config/{configId}": {
+      "schema": "AppConfig",
+      "description": "Global app config readable by authenticated users; writeable only by verified owner admin."
     }
   }
 }

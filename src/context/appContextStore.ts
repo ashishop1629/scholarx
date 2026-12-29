@@ -1,6 +1,8 @@
 import { createContext, useContext } from 'react';
 import type { BackendMode } from '../shared/repository';
 import type {
+  Announcement,
+  AppConfig,
   AuthUser,
   Chapter,
   FocusMode,
@@ -23,7 +25,8 @@ export type AppRoute =
   | 'consistency'
   | 'revision'
   | 'analytics'
-  | 'settings';
+  | 'settings'
+  | 'admin';
 
 export interface ToastMessage {
   id: string;
@@ -55,6 +58,9 @@ export interface AppContextValue {
   dataLoading: boolean;
   dataError: string | null;
   data: ScholarXDataSnapshot;
+  activeAnnouncements: Announcement[];
+  appConfig: AppConfig | null;
+  refreshPlatformMeta: () => Promise<void>;
   route: AppRoute;
   setRoute: (route: AppRoute) => void;
   toasts: ToastMessage[];

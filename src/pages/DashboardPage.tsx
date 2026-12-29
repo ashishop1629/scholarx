@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -8,9 +8,11 @@ import {
   Clock,
   HeartHandshake,
   LifeBuoy,
+  Megaphone,
   Play,
   RefreshCw,
   Sparkles,
+  X,
 } from 'lucide-react';
 import {
   Bar,
@@ -45,11 +47,14 @@ export function DashboardPage() {
   const {
     user,
     data,
+    activeAnnouncements,
     setRoute,
     completeTask,
     startFocusSession,
     timer,
   } = useApp();
+  const [dismissedAnnIds, setDismissedAnnIds] = useState<string[]>([]);
+  const visibleAnnouncements = activeAnnouncements.filter((a) => !dismissedAnnIds.includes(a.id));
 
   const today = todayKey();
   const displayName = (data.profile?.fullName || user?.fullName || 'Student').split(' ')[0];
@@ -140,6 +145,42 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
+      {visibleAnnouncements.length > 0 && (
+        <section className="space-y-2.5">
+          {visibleAnnouncements.map((ann) => {
+            const toneClass =
+              ann.tone === 'warning'
+                ? 'bg-[var(--sx-warning-soft)] text-[var(--sx-warning)]'
+                : ann.tone === 'success'
+                  ? 'bg-[var(--sx-success-soft)] text-[var(--sx-success)]'
+                  : 'bg-[var(--sx-accent-soft)] text-[var(--sx-accent-text)]';
+            return (
+              <div
+                key={ann.id}
+                role="status"
+                className={`flex items-start justify-between gap-3 rounded-xl px-4 py-3 text-sm ${toneClass}`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <Megaphone className="mt-0.5 h-4 w-4 shrink-0" />
+                  <div>
+                    <div className="font-semibold">{ann.title}</div>
+                    <p className="mt-0.5 text-xs opacity-90">{ann.message}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDismissedAnnIds((prev) => [...prev, ann.id])}
+                  aria-label="Dismiss announcement"
+                  className="rounded-lg p-1 hover:bg-black/5 cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            );
+          })}
+        </section>
+      )}
+
       {/* Greeting & Quick Focus Launch */}
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>

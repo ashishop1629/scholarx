@@ -1,10 +1,13 @@
 import type {
+  Announcement,
+  AppConfig,
   AuthUser,
   Chapter,
   FocusSession,
   Profile,
   RevisionTask,
   ScholarXDataSnapshot,
+  StudentAdminSummary,
   StudyTask,
   Subject,
   TestResult,
@@ -13,6 +16,17 @@ import type {
 } from './types';
 
 export type BackendMode = 'firebase' | 'supabase' | 'local';
+
+export interface AdminService {
+  listStudents(): Promise<Profile[]>;
+  getStudentSummary(profile: Profile): Promise<StudentAdminSummary>;
+  listAnnouncements(): Promise<Announcement[]>;
+  listActiveAnnouncements(): Promise<Announcement[]>;
+  saveAnnouncement(data: Omit<Announcement, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<Announcement>;
+  deleteAnnouncement(id: string): Promise<void>;
+  getAppConfig(): Promise<AppConfig>;
+  saveAppConfig(config: Omit<AppConfig, 'id' | 'updatedAt'>): Promise<AppConfig>;
+}
 
 export interface AuthService {
   readonly mode: BackendMode;

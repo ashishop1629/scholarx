@@ -17,18 +17,24 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   runTransaction,
   setDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
-import type { AuthService, ScholarXRepository } from '../shared/repository';
+import { ADMIN_EMAIL } from '../shared/constants';
+import type { AdminService, AuthService, ScholarXRepository } from '../shared/repository';
 import type {
+  Announcement,
+  AppConfig,
   AuthUser,
   Chapter,
   FocusSession,
   Profile,
   RevisionTask,
   ScholarXDataSnapshot,
+  StudentAdminSummary,
   StudyActivity,
   StudyTask,
   Subject,
@@ -36,6 +42,8 @@ import type {
   Topic,
   UserPreferences,
 } from '../shared/types';
+import { todayKey } from '../shared/dateUtils';
+import { getBacklogTasks } from '../shared/engines/backlogEngine';
 import { generateId } from '../shared/validation';
 import {
   OperationType,
@@ -46,11 +54,15 @@ import {
 
 function mapAuthUser(user: User): AuthUser {
   const isGoogle = user.providerData.some((p) => p.providerId === 'google.com');
+  const email = user.email ?? '';
+  const emailVerified = Boolean(user.emailVerified);
   return {
     id: user.uid,
-    email: user.email ?? '',
-    fullName: user.displayName || user.email?.split('@')[0] || 'Student',
+    email,
+    fullName: user.displayName || email.split('@')[0] || 'Student',
     provider: isGoogle ? 'google' : 'email',
+    emailVerified,
+    isAdmin: emailVerified && email.toLowerCase() === ADMIN_EMAIL.toLowerCase(),
   };
 }
 
@@ -672,5 +684,149 @@ export const firebaseRepository: ScholarXRepository = {
 
   async exportUserData(userId) {
     return this.loadAll(userId);
+  },
+};
+
+const DEFAULT_APP_CONFIG: AppConfig = {
+  id: 'global',
+  maintenanceBanner: false,
+  maintenanceMessage: '',
+  allowStarterTemplates: true,
+  defaultDailyAvailableMinutes: 240,
+  supportEmail: ADMIN_EMAIL,
+  updatedBy: '',
+  updatedAt: new Date(0).toISOString(),
+};
+
+export const firebaseAdminService: AdminService = {
+  async listStudents() {
+    try {
+      const snap = await getDocs(collection(firebaseDb, 'users'));
+      return snap.docs
+        .map((d) => d.data() as Profile)
+        .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, 'users');
+    }
+  },
+
+  async getStudentSummary(profile): Promise<StudentAdminSummary> {
+    const uid = profile.id;
+    try {
+      const [subjSnap, chapSnap, taskSnap, sessSnap, revSnap, testSnap] = await Promise.all([
+        getDocs(collection(firebaseDb, 'users', uid, 'subjects')),
+        getDocs(collection(firebaseDb, 'users', uid, 'chapters')),
+        getDocs(collection(firebaseDb, 'users', uid, 'study_tasks')),
+        getDocs(collection(firebaseDb, 'users', uid, 'focus_sessions')),
+        getDocs(collection(firebaseDb, 'users', uid, 'revision_tasks')),
+        getDocs(collection(firebaseDb, 'users', uid, 'test_results')),
+      ]);
+
+      const chapters = chapSnap.docs.map((d) => d.data() as Chapter);
+      const tasks = taskSnap.docs.map((d) => d.data() as StudyTask);
+      const sessions = sessSnap.docs.map((d) => d.data() as FocusSession);
+
+      return {
+        profile,
+        subjectCount: subjSnap.size,
+        chapterCount: chapters.length,
+        completedChapters: chapters.filter((c) => c.status === 'completed').length,
+        taskCount: tasks.length,
+        completedTasks: tasks.filter((t) => t.status === 'completed').length,
+        backlogCount: getBacklogTasks(tasks, todayKey()).length,
+        focusSessionCount: sessions.filter((s) => s.status === 'completed' || s.actualSeconds > 0).length,
+        totalFocusedSeconds: sessions.reduce((sum, s) => sum + (s.actualSeconds || 0), 0),
+        revisionCount: revSnap.size,
+        testResultCount: testSnap.size,
+      };
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, `users/${uid}`);
+    }
+  },
+
+  async listAnnouncements() {
+    try {
+      const snap = await getDocs(collection(firebaseDb, 'announcements'));
+      return snap.docs
+        .map((d) => d.data() as Announcement)
+        .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, 'announcements');
+    }
+  },
+
+  async listActiveAnnouncements() {
+    try {
+      const q = query(collection(firebaseDb, 'announcements'), where('active', '==', true));
+      const snap = await getDocs(q);
+      return snap.docs
+        .map((d) => d.data() as Announcement)
+        .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+    } catch {
+      return [];
+    }
+  },
+
+  async saveAnnouncement(input) {
+    const id = input.id ?? generateId();
+    const path = `announcements/${id}`;
+    const ref = doc(firebaseDb, 'announcements', id);
+    try {
+      const now = new Date().toISOString();
+      const existing = input.id ? await getDoc(ref) : null;
+      const record: Announcement = {
+        id,
+        title: input.title.trim().slice(0, 120),
+        message: input.message.trim().slice(0, 1000),
+        tone: input.tone,
+        active: Boolean(input.active),
+        createdBy: existing?.exists() ? (existing.data() as Announcement).createdBy : input.createdBy,
+        createdAt: existing?.exists() ? (existing.data() as Announcement).createdAt : now,
+        updatedAt: now,
+      };
+      await setDoc(ref, record);
+      return record;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, path);
+    }
+  },
+
+  async deleteAnnouncement(id) {
+    const path = `announcements/${id}`;
+    try {
+      await deleteDoc(doc(firebaseDb, 'announcements', id));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, path);
+    }
+  },
+
+  async getAppConfig() {
+    try {
+      const snap = await getDoc(doc(firebaseDb, 'app_config', 'global'));
+      if (!snap.exists()) return DEFAULT_APP_CONFIG;
+      return snap.data() as AppConfig;
+    } catch {
+      return DEFAULT_APP_CONFIG;
+    }
+  },
+
+  async saveAppConfig(config) {
+    const path = 'app_config/global';
+    try {
+      const record: AppConfig = {
+        id: 'global',
+        maintenanceBanner: Boolean(config.maintenanceBanner),
+        maintenanceMessage: config.maintenanceMessage.trim().slice(0, 300),
+        allowStarterTemplates: Boolean(config.allowStarterTemplates),
+        defaultDailyAvailableMinutes: Math.max(60, Math.min(720, Math.round(config.defaultDailyAvailableMinutes))),
+        supportEmail: config.supportEmail.trim().slice(0, 320),
+        updatedBy: config.updatedBy,
+        updatedAt: new Date().toISOString(),
+      };
+      await setDoc(doc(firebaseDb, 'app_config', 'global'), record);
+      return record;
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, path);
+    }
   },
 };

@@ -201,6 +201,46 @@ export interface AuthUser {
   email: string;
   fullName: string;
   provider: 'email' | 'google';
+  emailVerified?: boolean;
+  isAdmin?: boolean;
+}
+
+export type AnnouncementTone = 'info' | 'success' | 'warning';
+
+export interface Announcement {
+  id: string;
+  title: string;
+  message: string;
+  tone: AnnouncementTone;
+  active: boolean;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AppConfig {
+  id: 'global';
+  maintenanceBanner: boolean;
+  maintenanceMessage: string;
+  allowStarterTemplates: boolean;
+  defaultDailyAvailableMinutes: number;
+  supportEmail: string;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface StudentAdminSummary {
+  profile: Profile;
+  subjectCount: number;
+  chapterCount: number;
+  completedChapters: number;
+  taskCount: number;
+  completedTasks: number;
+  backlogCount: number;
+  focusSessionCount: number;
+  totalFocusedSeconds: number;
+  revisionCount: number;
+  testResultCount: number;
 }
 
 export interface RecoveryPlanItem {

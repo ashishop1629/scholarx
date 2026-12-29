@@ -43,6 +43,7 @@ import { ProgressBar } from '../components/ui/ProgressBar';
 export function SyllabusPage() {
   const {
     data,
+    appConfig,
     notify,
     updateProfile,
     createSubject,
@@ -341,17 +342,18 @@ export function SyllabusPage() {
                   <Plus className="h-4 w-4" />
                   Create Custom Subject
                 </Button>
-                {STARTER_TEMPLATES.map((tpl) => (
-                  <Button
-                    key={tpl.id}
-                    variant="secondary"
-                    disabled={importingTemplate}
-                    onClick={() => void handleImportTemplate(tpl.id)}
-                  >
-                    <Layers className="h-4 w-4" />
-                    Add {tpl.label}
-                  </Button>
-                ))}
+                {appConfig?.allowStarterTemplates !== false &&
+                  STARTER_TEMPLATES.map((tpl) => (
+                    <Button
+                      key={tpl.id}
+                      variant="secondary"
+                      disabled={importingTemplate}
+                      onClick={() => void handleImportTemplate(tpl.id)}
+                    >
+                      <Layers className="h-4 w-4" />
+                      Add {tpl.label}
+                    </Button>
+                  ))}
               </>
             }
           />

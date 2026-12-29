@@ -4,9 +4,12 @@ rules_version = '2';
 // Assumed Data Model — ScholarX
 // ===============================================================
 //
-// All collections are strictly single-owner per authenticated student.
-// No public reads, no cross-user reads/writes, no unauthenticated access,
-// and no wildcard allow rules.
+// Student collections are strictly single-owner for writes; the single
+// verified bootstrap owner admin (email_verified == true) has read-only
+// oversight (get, list) on student data. Platform collections
+// (/announcements, /app_config/global) are admin-managed.
+// No public reads, no cross-student reads/writes, no unauthenticated
+// access, and no wildcard allow rules.
 //
 // Collection: /users/{userId}
 // Document ID: Firebase Auth UID (userId)
@@ -168,23 +171,56 @@ rules_version = '2';
 //   - notes: string (required, 0..2000)
 //   - createdAt: string (required, immutable, ISO 8601, <= 64)
 //
+// Collection: /announcements/{announcementId}
+// Document ID: announcementId
+// Fields:
+//   - id: string (required, immutable, == announcementId, 1..128)
+//   - title: string (required, 1..120)
+//   - message: string (required, 1..1000)
+//   - tone: string (required, enum: info | success | warning)
+//   - active: bool (required)
+//   - createdBy: string (required, immutable, == request.auth.uid on create, 1..128)
+//   - createdAt: string (required, immutable, ISO 8601, <= 64)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
+// Collection: /app_config/{configId}
+// Document ID: 'global' only
+// Fields:
+//   - id: string (required, == 'global')
+//   - maintenanceBanner: bool (required)
+//   - maintenanceMessage: string (required, 0..300)
+//   - allowStarterTemplates: bool (required)
+//   - defaultDailyAvailableMinutes: int (required, 60..720)
+//   - supportEmail: string (required, valid email, 3..320)
+//   - updatedBy: string (required, == request.auth.uid on create/update, 1..128)
+//   - updatedAt: string (required, ISO 8601, <= 64)
+//
 // ===============================================================
 // Access Matrix
 // ===============================================================
 //
-// Path                                       | Unauth | Other User | Owner (uid == userId)
-// -------------------------------------------|--------|------------|----------------------
-// /users/{userId}                            | Deny   | Deny       | read, create, update, delete (validated)
-// /user_preferences/{userId}                 | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/subjects/{subjectId}       | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/chapters/{chapterId}       | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/topics/{topicId}           | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/study_tasks/{taskId}       | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/focus_sessions/{sessionId} | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/revision_tasks/{revId}     | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/study_activity/{dateKey}   | Deny   | Deny       | read, create, update, delete (validated)
-// /users/{userId}/test_results/{testId}      | Deny   | Deny       | read, create, update, delete (validated)
-// /** (all other paths)                      | Deny   | Deny       | Deny
+// Verified Bootstrap Admin: single exact email 'ashishbackupps@gmail.com'
+// with email_verified == true (no DB-lookup roles, no fallback list).
+//
+// Path                                       | Unauth | Other Student | Owner (uid == userId) | Admin (verified owner)
+// -------------------------------------------|--------|---------------|-----------------------|-----------------------
+// /users/{userId}                            | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /user_preferences/{userId}                 | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/subjects/{subjectId}       | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/chapters/{chapterId}       | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/topics/{topicId}           | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/study_tasks/{taskId}       | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/focus_sessions/{sessionId} | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/revision_tasks/{revId}     | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/study_activity/{dateKey}   | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /users/{userId}/test_results/{testId}      | Deny   | Deny          | get, list, write (v)  | get, list (read-only)
+// /announcements/{announcementId}            | Deny   | get/list*     | get/list*             | get, list, create, update, delete (v)
+// /app_config/global                         | Deny   | get           | get                   | get, list, create, update (v); no delete
+// /app_config/{otherId}                      | Deny   | Deny          | Deny                  | list only; writes/delete Deny
+// /** (all other paths)                      | Deny   | Deny          | Deny                  | Deny
+//
+// * Authenticated non-admins may only get/list announcements where active == true.
+// (v) = validated via strict domain validator on BOTH create and update.
 //
 // ===============================================================
 
@@ -202,6 +238,14 @@ service cloud.firestore {
     function isOwner(userId) {
       return isAuthenticated() &&
         request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && 'email' in request.auth.token
+        && 'email_verified' in request.auth.token
+        && request.auth.token.email == 'ashishbackupps@gmail.com'
+        && request.auth.token.email_verified == true;
     }
 
     function hasRequiredAndOnlyFields(data, requiredFields, allowedFields) {
@@ -575,13 +619,47 @@ service cloud.firestore {
         isValidIsoTimestamp(data.createdAt);
     }
 
+    function isValidAnnouncement(data) {
+      let fields = [
+        'id', 'title', 'message', 'tone', 'active',
+        'createdBy', 'createdAt', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, fields, fields) &&
+        isValidId(data.id) &&
+        isBoundedString(data.title, 1, 120) &&
+        isBoundedString(data.message, 1, 1000) &&
+        data.tone in ['info', 'success', 'warning'] &&
+        data.active is bool &&
+        isValidId(data.createdBy) &&
+        isValidIsoTimestamp(data.createdAt) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidAppConfig(data) {
+      let fields = [
+        'id', 'maintenanceBanner', 'maintenanceMessage',
+        'allowStarterTemplates', 'defaultDailyAvailableMinutes',
+        'supportEmail', 'updatedBy', 'updatedAt'
+      ];
+      return hasRequiredAndOnlyFields(data, fields, fields) &&
+        data.id is string &&
+        data.id == 'global' &&
+        data.maintenanceBanner is bool &&
+        isBoundedString(data.maintenanceMessage, 0, 300) &&
+        data.allowStarterTemplates is bool &&
+        isIntInRange(data.defaultDailyAvailableMinutes, 60, 720) &&
+        isValidEmail(data.supportEmail) &&
+        isValidId(data.updatedBy) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
     // ===============================================================
-    // Collection Rules (strictly single-owner, least privilege)
+    // Collection Rules (single-owner writes, read-only admin oversight)
     // ===============================================================
 
     // 1. Private Student Profile (contains PII: email)
     match /users/{userId} {
-      allow read: if isOwner(userId);
+      allow get, list: if isOwner(userId) || isAdmin();
       // Verified auth tokens must match the profile email. Unverified email/password
       // sign-ups may create their own private profile document because users/{userId}.email
       // is strictly single-owner PII and never used for ACLs, invites, or admin checks;
@@ -599,7 +677,7 @@ service cloud.firestore {
 
       // 3. Subjects
       match /subjects/{subjectId} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidSubject(request.resource.data, userId, subjectId);
         allow update: if isOwner(userId) &&
@@ -610,7 +688,7 @@ service cloud.firestore {
 
       // 4. Chapters
       match /chapters/{chapterId} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidChapter(request.resource.data, userId, chapterId);
         allow update: if isOwner(userId) &&
@@ -621,7 +699,7 @@ service cloud.firestore {
 
       // 5. Topics
       match /topics/{topicId} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidTopic(request.resource.data, userId, topicId);
         allow update: if isOwner(userId) &&
@@ -632,7 +710,7 @@ service cloud.firestore {
 
       // 6. Study Tasks (planner & backlog)
       match /study_tasks/{taskId} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidStudyTask(request.resource.data, userId, taskId);
         allow update: if isOwner(userId) &&
@@ -643,7 +721,7 @@ service cloud.firestore {
 
       // 7. Focus Sessions
       match /focus_sessions/{sessionId} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidFocusSession(request.resource.data, userId, sessionId);
         allow update: if isOwner(userId) &&
@@ -657,7 +735,7 @@ service cloud.firestore {
 
       // 8. Revision Tasks
       match /revision_tasks/{revisionId} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidRevisionTask(request.resource.data, userId, revisionId);
         allow update: if isOwner(userId) &&
@@ -668,7 +746,7 @@ service cloud.firestore {
 
       // 9. Study Activity (daily consistency aggregates keyed by YYYY-MM-DD)
       match /study_activity/{dateKey} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidStudyActivity(request.resource.data, userId, dateKey);
         allow update: if isOwner(userId) &&
@@ -679,7 +757,7 @@ service cloud.firestore {
 
       // 10. Test Results
       match /test_results/{testId} {
-        allow read: if isOwner(userId);
+        allow get, list: if isOwner(userId) || isAdmin();
         allow create: if isOwner(userId) &&
           isValidTestResult(request.resource.data, userId, testId);
         allow update: if isOwner(userId) &&
@@ -691,13 +769,38 @@ service cloud.firestore {
 
     // 2. Private User Preferences
     match /user_preferences/{userId} {
-      allow read: if isOwner(userId);
+      allow get, list: if isOwner(userId) || isAdmin();
       allow create: if isOwner(userId) &&
         isValidUserPreferences(request.resource.data, userId);
       allow update: if isOwner(userId) &&
         isValidUserPreferences(request.resource.data, userId) &&
         areImmutableFieldsUnchanged(['userId']);
       allow delete: if isOwner(userId);
+    }
+
+    // 11. Platform Announcements (active-only read for students; full CRUD for verified owner admin)
+    match /announcements/{announcementId} {
+      allow get, list: if isAdmin() ||
+        (isAuthenticated() && resource.data.active == true);
+      allow create: if isAdmin() &&
+        isValidAnnouncement(request.resource.data) &&
+        request.resource.data.id == announcementId &&
+        request.resource.data.createdBy == request.auth.uid;
+      allow update: if isAdmin() &&
+        isValidAnnouncement(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'createdBy', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // 12. Global App Configuration (strictly configId == 'global'; no delete)
+    match /app_config/{configId} {
+      allow get: if isAuthenticated() && configId == 'global';
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        configId == 'global' &&
+        isValidAppConfig(request.resource.data) &&
+        request.resource.data.updatedBy == request.auth.uid;
+      allow delete: if false;
     }
 
     // Explicit default deny for all other paths

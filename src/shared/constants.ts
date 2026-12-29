@@ -10,6 +10,7 @@ import type {
 
 export const APP_NAME = 'ScholarX';
 export const APP_TAGLINE = 'Study smarter. Stay consistent. Move forward.';
+export const ADMIN_EMAIL = 'ashishbackupps@gmail.com';
 
 export const EDUCATION_BOARDS: EducationBoard[] = ['CBSE', 'ICSE', 'State Board', 'IB', 'Other'];
 export const CLASS_LEVELS: ClassLevel[] = ['Class 11', 'Class 12', 'Dropper', 'Other'];

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { authService, backendMode, dataRepository } from '../lib/backend';
+import { adminService, authService, backendMode, dataRepository } from '../lib/backend';
 import { todayKey } from '../shared/dateUtils';
 import type {
+  Announcement,
+  AppConfig,
   AuthUser,
   Chapter,
   FocusSession,
@@ -59,6 +61,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [data, setData] = useState<ScholarXDataSnapshot>(EMPTY_DATA);
+  const [activeAnnouncements, setActiveAnnouncements] = useState<Announcement[]>([]);
+  const [appConfig, setAppConfig] = useState<AppConfig | null>(null);
   const [route, setRoute] = useState<AppRoute>('dashboard');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [timer, setTimer] = useState<ActiveTimerState>(INITIAL_TIMER);
@@ -77,6 +81,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const refreshPlatformMeta = useCallback(async () => {
+    try {
+      const [anns, cfg] = await Promise.all([
+        adminService.listActiveAnnouncements(),
+        adminService.getAppConfig(),
+      ]);
+      setActiveAnnouncements(anns);
+      setAppConfig(cfg);
+    } catch {
+      // Non-blocking platform metadata
+    }
   }, []);
 
   const refreshData = useCallback(async () => {
@@ -116,6 +133,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setUser(u);
       if (!u) {
         setData(EMPTY_DATA);
+        setActiveAnnouncements([]);
+        setAppConfig(null);
         setTimer(INITIAL_TIMER);
       }
     });
@@ -128,11 +147,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) return;
     let active = true;
-    dataRepository
-      .loadAll(user.id)
-      .then((snapshot) => {
+    Promise.all([
+      dataRepository.loadAll(user.id),
+      adminService.listActiveAnnouncements(),
+      adminService.getAppConfig(),
+    ])
+      .then(([snapshot, anns, cfg]) => {
         if (!active) return;
         setData(snapshot);
+        setActiveAnnouncements(anns);
+        setAppConfig(cfg);
         setDataError(null);
         if (snapshot.preferences?.theme) {
           setTheme(snapshot.preferences.theme);
@@ -584,6 +608,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dataLoading,
       dataError,
       data,
+      activeAnnouncements,
+      appConfig,
+      refreshPlatformMeta,
       route,
       setRoute,
       toasts,
@@ -630,6 +657,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dataLoading,
       dataError,
       data,
+      activeAnnouncements,
+      appConfig,
+      refreshPlatformMeta,
       route,
       toasts,
       dismissToast,
