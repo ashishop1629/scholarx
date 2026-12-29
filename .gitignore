@@ -27,3 +27,14 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Android signing keys & build artifacts (NEVER commit secrets/binaries)
+*.jks
+*.keystore
+*.p12
+key.properties
+mobile/android/key.properties
+*.apk
+*.aab
+releases/
+

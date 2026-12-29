@@ -1,0 +1,92 @@
+export interface ScholarXTheme {
+  isDark: boolean;
+  bg: string;
+  surface: string;
+  surfaceSubtle: string;
+  border: string;
+  borderStrong: string;
+  text: string;
+  textSecondary: string;
+  textMuted: string;
+  accent: string;
+  accentSoft: string;
+  accentText: string;
+  coral: string;
+  coralSoft: string;
+  teal: string;
+  tealSoft: string;
+  sky: string;
+  skySoft: string;
+  rose: string;
+  roseSoft: string;
+  violet: string;
+  violetSoft: string;
+  success: string;
+  successSoft: string;
+  warning: string;
+  warningSoft: string;
+  danger: string;
+  dangerSoft: string;
+}
+
+export const LIGHT_THEME: ScholarXTheme = {
+  isDark: false,
+  bg: '#faf8f5',
+  surface: '#ffffff',
+  surfaceSubtle: '#f4f2ed',
+  border: '#ebe6dd',
+  borderStrong: '#d7d0c3',
+  text: '#1f2336',
+  textSecondary: '#525770',
+  textMuted: '#717690',
+  accent: '#4f46e5',
+  accentSoft: '#eef2ff',
+  accentText: '#3730a3',
+  coral: '#ea580c',
+  coralSoft: '#fff1e6',
+  teal: '#0d9488',
+  tealSoft: '#e6fbf7',
+  sky: '#0284c7',
+  skySoft: '#e6f5ff',
+  rose: '#e11d48',
+  roseSoft: '#ffeef2',
+  violet: '#7c3aed',
+  violetSoft: '#f3ecff',
+  success: '#059669',
+  successSoft: '#e6faf1',
+  warning: '#d97706',
+  warningSoft: '#fff6e0',
+  danger: '#dc2626',
+  dangerSoft: '#feecec',
+};
+
+export const DARK_THEME: ScholarXTheme = {
+  isDark: true,
+  bg: '#12131f',
+  surface: '#1a1c2e',
+  surfaceSubtle: '#22253a',
+  border: '#2d314d',
+  borderStrong: '#3d4266',
+  text: '#f4f3fa',
+  textSecondary: '#bbbdd6',
+  textMuted: '#9195b5',
+  accent: '#818cf8',
+  accentSoft: 'rgba(129,140,248,0.18)',
+  accentText: '#b6beff',
+  coral: '#fb923c',
+  coralSoft: 'rgba(251,146,60,0.16)',
+  teal: '#2dd4bf',
+  tealSoft: 'rgba(45,212,191,0.15)',
+  sky: '#38bdf8',
+  skySoft: 'rgba(56,189,248,0.15)',
+  rose: '#fb7185',
+  roseSoft: 'rgba(251,113,133,0.16)',
+  violet: '#a78bfa',
+  violetSoft: 'rgba(167,139,250,0.16)',
+  success: '#34d399',
+  successSoft: 'rgba(52,211,153,0.15)',
+  warning: '#fbbf24',
+  warningSoft: 'rgba(251,191,36,0.15)',
+  danger: '#f87171',
+  dangerSoft: 'rgba(248,113,113,0.15)',
+};
